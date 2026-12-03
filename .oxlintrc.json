@@ -1,0 +1,17 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "unicorn", "oxc", "import", "react", "nextjs"],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "warn"
+  },
+  "settings": {
+    "next": {
+      "rootDir": "apps/web"
+    }
+  },
+  "ignorePatterns": ["**/.next/**", "**/dist/**", "**/next-env.d.ts"],
+  "rules": {
+    "react/react-in-jsx-scope": "off"
+  }
+}

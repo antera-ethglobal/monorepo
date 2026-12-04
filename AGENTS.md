@@ -6,7 +6,7 @@ Turborepo on Bun: `apps/web` (Next.js), `apps/api` (Elysia), shared code in `pac
 
 ## Setup
 
-On a fresh clone: `bun install` (also installs the pre-push hook), then `bun add -g agent-browser && agent-browser install` if `agent-browser` is not on the PATH. Skills come with the repo; nothing to install.
+On a fresh clone: `bun install` (also installs the pre-push hook), `cp .env.example .env` if you need values other than the defaults, then `bun add -g agent-browser && agent-browser install` if `agent-browser` is not on the PATH. Skills come with the repo; nothing to install.
 
 ## Commands
 
@@ -15,7 +15,8 @@ Bun only, from the repo root. `bun run check` before calling work done, `bun run
 ## Conventions
 
 - Web calls the API only through `apps/web/lib/api.ts`, typed by `App` from `apps/api/src/app.ts`. Chain routes on the Elysia instance, or they are missing from `App`.
-- A new environment variable goes into that app's `.env.example`.
+- All apps share one env file: the root `.env` (copy it from `.env.example`). Never add another `.env*` file in an app or package, and never read `process.env` directly (except `NODE_ENV`, which Next and Bun set); use `apiEnv` or `webEnv` from `packages/env`.
+- A new environment variable goes into the root `.env.example`, the schema in `packages/env` and `globalEnv` in `turbo.json`.
 - Split code into a new app or package only when it needs to be one.
 - Never edit third-party skills listed in `skills-lock.json`.
 

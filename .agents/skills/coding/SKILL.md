@@ -97,7 +97,7 @@ Whether old code and data must keep working depends on whether the project is li
 
 **Live:** don't break stored data, save files or public APIs. Ask before a change that would. Example: players' existing saves must still load, so a converter is written if needed.
 
-The project's AGENTS.md Coding section states the stage in one line. If that line is missing, don't ask up front. Ask once, the first time compatibility actually matters (for example, whether old data must still be read), and offer to add the line with the answer.
+The project's AGENTS.md states the stage in one line. If that line is missing, don't ask up front. Ask once, the first time compatibility actually matters (for example, whether old data must still be read), and offer to add the line with the answer.
 
 ## Look it up
 

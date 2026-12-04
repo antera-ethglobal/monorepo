@@ -1,6 +1,6 @@
 ---
 name: communication
-description: "How to talk to the user: language, tone, length, sentence style, reports, decisions and disagreement. Load it before the final message of any task that changed or checked something, before asking the user to decide, whenever the user asks what you did or corrects you, and when you disagree. Load it even though AGENTS.md has a Communication section: that section is only a summary of this skill."
+description: "How to talk to the user: language, tone, length, sentence style, reports, decisions and disagreement. Load it before the final message of any task that changed or checked something, before asking the user to decide, whenever the user asks what you did or corrects you, and when you disagree. Load it even though AGENTS.md has a line about communication: that line is only a summary of this skill."
 ---
 
 # Communication

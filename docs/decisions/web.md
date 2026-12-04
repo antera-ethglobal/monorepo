@@ -6,7 +6,7 @@ Besides reading the dashboard, a visitor with a wallet can deposit into the vaul
 
 ## UI stack
 
-Components live in `packages/ui`, built on Base UI and styled with Tailwind v4. The package exports source, with no build step. Variants are written with cva. oxfmt sorts Tailwind classes, including those inside `cn()` and `cva()`. Test pages sit under `apps/web/app/dev/` and only open in development. No icon library yet.
+Components live in `packages/ui`, built on Base UI and styled with Tailwind v4. The package exports source, with no build step. Variants are written with cva. Icons are passed as SVG elements; there is no icon set yet. oxfmt sorts Tailwind classes, including those inside `cn()` and `cva()`. Test pages sit under `apps/web/app/dev/` and only open in development.
 
 ## Typography
 
@@ -15,4 +15,12 @@ Rejected: Klim's Family (paid) and the Google Fonts serifs, which looked weaker 
 
 ## Colors
 
-Light theme only. Colors come in two layers. Raw scales are named after the color (`neutral`, `rose`, `green`, `red`, `amber`), each with steps 50 to 800; Tailwind's own palette is switched off. Semantic colors are named after their job (`canvas`, `surface`, `fg`, `fg-muted`, `border`, `accent`, `success`, `danger`, `warning` and their `-soft` backgrounds) and point at a raw step. Components use the semantic names, so a raw color like amber can also be used without meaning a warning, and changing the brand only changes what `accent` points at.
+Light theme only. Colors come in two layers. Raw scales are named after the color (`neutral`, `rose`, `green`, `red`, `amber`), each with steps 50 to 800; Tailwind's own palette is switched off. Semantic colors are named after their job (`canvas`, `surface`, `fg`, `fg-muted`, `border`, `border-strong`, `accent`, `success`, `danger`, `warning` and their `-soft` backgrounds) and point at a raw step. `border` is for dividers; `border-strong` outlines controls such as buttons, which need a firmer edge. Components use the semantic names, so a raw color like amber can also be used without meaning a warning, and changing the brand only changes what `accent` points at.
+
+## Borders
+
+A component's outline (button, input, card) is an inset ring, a `box-shadow` (`inset-ring inset-ring-border-strong`), not a `border`: it takes no space, so an outlined button is the same size as a filled one, and it can be stacked with other shadows. Windows high-contrast mode (`forced-colors`) removes shadows, so these components add `forced-colors:border` to keep a visible edge there. Lines that divide content (between rows, under a header) stay real borders.
+
+## Button
+
+Buttons are pills, compact and quiet in the style of agora.xyz. Variants are `primary` (dark neutral fill, so it never looks like `danger`), `secondary` (`border-strong` ring on `surface`, background tint on hover), `ghost` (tint on hover) and `danger`; sizes `sm` (32px) and `md` (36px). `fill` takes any CSS color for the primary background; the text turns black or white from the fill's lightness and hover is derived from it. Maroon stays the brand color for small touches (focus ring, links) rather than the default button fill. `iconOnly` makes a round button, which needs an `aria-label`. Icons are 16px and go in `startIcon` or `endIcon`, not in the children: an icon looks lighter than text, so its side gets 4px less padding for optical balance, and CSS can't tell which side of the text an SVG child is on. `loading` disables the button but keeps it focusable and unfaded, and swaps the label for a spinner without changing the width. Keyboard focus shows a 2px `accent` ring with a gap. Pressing shrinks it to 0.98 over 150ms ease-out; not when disabled or loading, and not with reduced motion.

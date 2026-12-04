@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "monorepo",
+      "name": "antera",
       "devDependencies": {
         "oxfmt": "^0.81.0",
         "oxlint": "^1.96.0",

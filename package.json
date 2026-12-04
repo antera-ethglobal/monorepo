@@ -1,5 +1,5 @@
 {
-  "name": "monorepo",
+  "name": "antera",
   "private": true,
   "workspaces": [
     "apps/*",

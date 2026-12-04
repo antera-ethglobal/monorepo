@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 
 export const metadata: Metadata = {
-  title: "monorepo",
+  title: "Antera",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

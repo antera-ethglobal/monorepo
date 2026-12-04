@@ -1,0 +1,16 @@
+@import "tailwindcss";
+
+/* Tailwind only scans the importing app; add this package's components too. */
+@source "./";
+
+@layer base {
+  /* Base UI: popups render in a portal above the app's own stacking context. */
+  .root {
+    isolation: isolate;
+  }
+
+  /* Base UI: lets dialog backdrops cover the visual viewport on iOS 26+ Safari. */
+  body {
+    position: relative;
+  }
+}

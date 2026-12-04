@@ -6,7 +6,12 @@ import type { NextConfig } from "next";
 loadEnvConfig(`${import.meta.dirname}/../..`, undefined, undefined, true);
 
 const nextConfig: NextConfig = {
-  transpilePackages: ["@repo/env"],
+  transpilePackages: ["@repo/env", "@repo/ui"],
+  turbopack: {
+    rules: {
+      "*.css": { loaders: ["@tailwindcss/turbopack"] },
+    },
+  },
 };
 
 export default nextConfig;

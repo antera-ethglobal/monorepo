@@ -11,6 +11,90 @@
 }
 
 /*
+  Colors, light theme only, in two layers.
+  Raw scales (50 to 800) are named after the color. Amber turns slightly toward orange as it
+  darkens, so its dark steps don't read as mustard. Rose runs from the logo's pink (rose-300) to its
+  maroon (rose-800). Tailwind's own palette is switched off so only these scales exist.
+  Semantic colors are named after their job and point at a raw step; the UI uses these, so changing
+  the brand means changing --color-accent here, not the components.
+  "static" keeps every variable in the output, so the /dev/colors page can show them all.
+*/
+@theme static {
+  --color-*: initial;
+  --color-white: #fff;
+  --color-black: #000;
+
+  --color-neutral-50: oklch(0.995 0.0008 15);
+  --color-neutral-100: oklch(0.981 0.001 15);
+  --color-neutral-200: oklch(0.943 0.0013 15);
+  --color-neutral-300: oklch(0.886 0.0014 15);
+  --color-neutral-400: oklch(0.809 0.0015 15);
+  --color-neutral-500: oklch(0.714 0.0014 15);
+  --color-neutral-600: oklch(0.602 0.0013 15);
+  --color-neutral-700: oklch(0.472 0.001 15);
+  --color-neutral-800: oklch(0.325 0.0008 15);
+
+  --color-rose-50: oklch(0.97 0.02 345);
+  --color-rose-100: oklch(0.94 0.045 345);
+  --color-rose-200: oklch(0.89 0.08 345);
+  --color-rose-300: #f7a8d4;
+  --color-rose-400: oklch(0.7 0.14 355);
+  --color-rose-500: oklch(0.58 0.16 0);
+  --color-rose-600: oklch(0.47 0.15 5);
+  --color-rose-700: oklch(0.38 0.13 8);
+  --color-rose-800: #4f0119;
+
+  --color-green-50: oklch(0.97 0.03 150);
+  --color-green-100: oklch(0.93 0.06 150);
+  --color-green-200: oklch(0.87 0.1 150);
+  --color-green-300: oklch(0.79 0.14 150);
+  --color-green-400: oklch(0.7 0.16 150);
+  --color-green-500: oklch(0.62 0.15 150);
+  --color-green-600: oklch(0.53 0.13 150);
+  --color-green-700: oklch(0.45 0.11 150);
+  --color-green-800: oklch(0.36 0.09 150);
+
+  --color-red-50: oklch(0.97 0.015 25);
+  --color-red-100: oklch(0.935 0.035 25);
+  --color-red-200: oklch(0.885 0.065 25);
+  --color-red-300: oklch(0.81 0.115 25);
+  --color-red-400: oklch(0.705 0.19 25);
+  --color-red-500: oklch(0.635 0.235 25);
+  --color-red-600: oklch(0.575 0.24 25);
+  --color-red-700: oklch(0.505 0.21 25);
+  --color-red-800: oklch(0.445 0.175 25);
+
+  --color-amber-50: oklch(0.987 0.022 95);
+  --color-amber-100: oklch(0.962 0.059 91.9);
+  --color-amber-200: oklch(0.924 0.12 88.8);
+  --color-amber-300: oklch(0.879 0.169 85.6);
+  --color-amber-400: oklch(0.828 0.189 82.5);
+  --color-amber-500: oklch(0.769 0.188 79.4);
+  --color-amber-600: oklch(0.666 0.179 76.3);
+  --color-amber-700: oklch(0.555 0.163 73.1);
+  --color-amber-800: oklch(0.473 0.137 70);
+}
+
+@theme static {
+  --color-canvas: var(--color-neutral-50);
+  --color-surface: var(--color-white);
+  --color-fg: var(--color-neutral-800);
+  --color-fg-muted: var(--color-neutral-700);
+  --color-border: var(--color-neutral-200);
+
+  --color-accent: var(--color-rose-800);
+  --color-accent-soft: var(--color-rose-100);
+  --color-on-accent: var(--color-white);
+
+  --color-success: var(--color-green-700);
+  --color-success-soft: var(--color-green-50);
+  --color-danger: var(--color-red-700);
+  --color-danger-soft: var(--color-red-50);
+  --color-warning: var(--color-amber-700);
+  --color-warning-soft: var(--color-amber-50);
+}
+
+/*
   Type scale: one class per text role sets family, size, line height, tracking and weight.
   Serif titles (display to title-3) for editorial pages, Inter headings (heading-lg to heading-sm)
   for the dashboard, Inter for all other text. Large titles shrink on small screens.

@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 const pages = [
   { href: "/dev/button", label: "Button" },
   { href: "/dev/typography", label: "Typography" },
+  { href: "/dev/colors", label: "Colors" },
 ];
 
 // Test pages for UI components, only reachable in development.

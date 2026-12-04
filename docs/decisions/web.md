@@ -6,7 +6,7 @@ Besides reading the dashboard, a visitor with a wallet can deposit into the vaul
 
 ## UI stack
 
-Components live in `packages/ui`, built on Base UI and styled with Tailwind v4. The package exports source, with no build step. Variants are written with cva. Icons are passed as SVG elements; there is no icon set yet. oxfmt sorts Tailwind classes, including those inside `cn()` and `cva()`. Test pages sit under `apps/web/app/dev/` and only open in development.
+Components live in `packages/ui`, built on Base UI and styled with Tailwind v4. The package exports source, with no build step. Variants are written with cva. Icons come from Remix Icon, re-exported as `@repo/ui/icons` so the set is chosen in one place; use the `-Line` icons, and the `-Fill` twin for a selected or active state. oxfmt sorts Tailwind classes, including those inside `cn()` and `cva()`. Test pages sit under `apps/web/app/dev/` and only open in development.
 
 ## Typography
 
@@ -20,6 +20,11 @@ Light theme only. Colors come in two layers. Raw scales are named after the colo
 ## Borders
 
 A component's outline (button, input, card) is an inset ring, a `box-shadow` (`inset-ring inset-ring-border-strong`), not a `border`: it takes no space, so an outlined button is the same size as a filled one, and it can be stacked with other shadows. Windows high-contrast mode (`forced-colors`) removes shadows, so these components add `forced-colors:border` to keep a visible edge there. Lines that divide content (between rows, under a header) stay real borders.
+
+## Icons
+
+Remix Icon (`@remixicon/react`): geometric, with a stroke weight that matches 15px Inter and stays clear at 16px, and a filled twin for every icon. Its own license (Remix Icon License 1.0) allows free use in the app with no attribution, but forbids using its icons as a logo or brand mark and redistributing them as an icon set.
+Rejected: Lucide (too faint at 16px, weak vault icon), Phosphor (softer but faint at its regular weight). Hugeicons, Iconoir, Fluent and Material Symbols were listed but not tried.
 
 ## Button
 

@@ -5,6 +5,7 @@
   "exports": {
     "./button": "./src/button.tsx",
     "./cn": "./src/cn.ts",
+    "./icons": "./src/icons.ts",
     "./styles.css": "./src/styles.css"
   },
   "scripts": {
@@ -12,6 +13,7 @@
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
+    "@remixicon/react": "^4.9.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "tailwind-merge": "^3.7.3"

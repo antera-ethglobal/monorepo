@@ -1,26 +1,10 @@
 import { Button } from "@repo/ui/button";
+import { RiAddLine, RiArrowRightLine } from "@repo/ui/icons";
 import type { ReactNode } from "react";
 
 const variants = ["primary", "secondary", "ghost", "danger"] as const;
 const sizes = ["md", "sm"] as const;
 const fills = ["var(--color-accent)", "var(--color-rose-300)", "#2563eb"];
-
-// Stand-in icons until an icon set is chosen.
-function Plus() {
-  return (
-    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
-      <path d="M8 3v10M3 8h10" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-function Arrow() {
-  return (
-    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
-      <path d="M3 8h10M9 4l4 4-4 4" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -42,16 +26,16 @@ export default function ButtonPage() {
               <Button variant={variant} size={size}>
                 Deposit
               </Button>
-              <Button variant={variant} size={size} startIcon={<Plus />}>
+              <Button variant={variant} size={size} startIcon={<RiAddLine />}>
                 Back agent
               </Button>
-              <Button variant={variant} size={size} endIcon={<Arrow />}>
+              <Button variant={variant} size={size} endIcon={<RiArrowRightLine />}>
                 Continue
               </Button>
               <Button variant={variant} size={size} iconOnly aria-label="Add">
-                <Plus />
+                <RiAddLine />
               </Button>
-              <Button variant={variant} size={size} startIcon={<Plus />} loading>
+              <Button variant={variant} size={size} startIcon={<RiAddLine />} loading>
                 Back agent
               </Button>
               <Button variant={variant} size={size} disabled>
@@ -66,13 +50,13 @@ export default function ButtonPage() {
         {fills.map((fill) => (
           <Row key={fill} label={fill}>
             <Button fill={fill}>Deposit</Button>
-            <Button fill={fill} startIcon={<Plus />}>
+            <Button fill={fill} startIcon={<RiAddLine />}>
               Back agent
             </Button>
             <Button fill={fill} iconOnly aria-label="Add">
-              <Plus />
+              <RiAddLine />
             </Button>
-            <Button fill={fill} startIcon={<Plus />} loading>
+            <Button fill={fill} startIcon={<RiAddLine />} loading>
               Back agent
             </Button>
             <Button fill={fill} disabled>

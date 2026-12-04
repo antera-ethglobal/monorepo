@@ -3,7 +3,10 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 
 // Add each new test page here.
-const pages = [{ href: "/dev/button", label: "Button" }];
+const pages = [
+  { href: "/dev/button", label: "Button" },
+  { href: "/dev/typography", label: "Typography" },
+];
 
 // Test pages for UI components, only reachable in development.
 export default function DevLayout({ children }: { children: ReactNode }) {

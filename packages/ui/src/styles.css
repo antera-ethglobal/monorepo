@@ -3,6 +3,100 @@
 /* Tailwind only scans the importing app; add this package's components too. */
 @source "./";
 
+/* The app sets --font-inter and --font-geist-mono with next/font and loads Gambetta. */
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Gambetta", ui-serif, Georgia, serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+/*
+  Type scale: one class per text role sets family, size, line height, tracking and weight.
+  Serif titles (display to title-3) for editorial pages, Inter headings (heading-lg to heading-sm)
+  for the dashboard, Inter for all other text. Large titles shrink on small screens.
+*/
+@utility type-display {
+  font-family: var(--font-serif);
+  font-size: clamp(2.5rem, 1.5rem + 3vw, 3.5rem);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  font-weight: 400;
+}
+@utility type-title-1 {
+  font-family: var(--font-serif);
+  font-size: clamp(2.25rem, 1.5rem + 2.5vw, 3rem);
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  font-weight: 400;
+}
+@utility type-title-2 {
+  font-family: var(--font-serif);
+  font-size: 2rem;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  font-weight: 400;
+}
+@utility type-title-3 {
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  font-weight: 400;
+}
+@utility type-heading-lg {
+  font-family: var(--font-sans);
+  font-size: 1.75rem;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  font-weight: 500;
+}
+@utility type-heading-md {
+  font-family: var(--font-sans);
+  font-size: 1.25rem;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+  font-weight: 500;
+}
+@utility type-heading-sm {
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  font-weight: 500;
+}
+@utility type-body-lg {
+  font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  font-weight: 400;
+}
+@utility type-body {
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  font-weight: 400;
+}
+@utility type-body-sm {
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  font-weight: 400;
+}
+@utility type-caption {
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  line-height: 1.35;
+  font-weight: 400;
+}
+@utility type-label {
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  line-height: 1.35;
+  letter-spacing: 0.08em;
+  font-weight: 500;
+  text-transform: uppercase;
+}
+
 @layer base {
   /* Base UI: popups render in a portal above the app's own stacking context. */
   .root {
@@ -12,5 +106,10 @@
   /* Base UI: lets dialog backdrops cover the visual viewport on iOS 26+ Safari. */
   body {
     position: relative;
+  }
+
+  /* Base text is 15px, set with type-body; rem stays 16px so spacing is unchanged. */
+  body {
+    @apply type-body;
   }
 }

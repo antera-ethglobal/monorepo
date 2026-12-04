@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./accordion": "./src/accordion.tsx",
     "./button": "./src/button.tsx",
     "./cn": "./src/cn.ts",
     "./icons": "./src/icons.ts",

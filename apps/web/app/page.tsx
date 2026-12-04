@@ -1,6 +1,7 @@
 import { Button } from "@repo/ui/button";
 import { RiArrowRightLine } from "@repo/ui/icons";
 import Link from "next/link";
+import { Faq } from "@/components/faq";
 import { Ivy } from "@/components/ivy";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -49,7 +50,9 @@ export default function Home() {
           </div>
         </section>
       </div>
-      <main className="flex-1" />
+      <main className="flex-1">
+        <Faq />
+      </main>
       <SiteFooter />
     </div>
   );

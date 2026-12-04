@@ -10,7 +10,7 @@ Components live in `packages/ui`, built on Base UI and styled with Tailwind v4. 
 
 ## Logo
 
-The logo (laurel-crowned bust and the Bluu Next wordmark) is the `Logo` component in `apps/web/components/logo.tsx`. It has no color of its own and takes the text color (`currentColor`), so each place picks one of the theme colors.
+The logo (laurel-crowned bust and the Bluu Next wordmark) is the `Logo` component in `apps/web/components/logo.tsx`. It has no color of its own and takes the text color (`currentColor`), so each place picks one of the theme colors. `LogoMark` is the bust alone; the lettering's path and crop are exported for places that draw it themselves, like the footer.
 
 ## Typography
 
@@ -38,3 +38,8 @@ Buttons are pills, compact and quiet in the style of agora.xyz. Variants are `pr
 
 The landing hero is a soft pink band (`rose-100` with a faint print grain) at 80% of the screen height, holding the header and centred copy in maroon, with no illustration beside it. Along its bottom grows an ivy drawn in a canvas (`apps/web/components/ivy.tsx`): stems grown with space colonization and strong momentum, so they run long and wind like a vine instead of bushing out; three depth planes in soft pinks, lighter and taller at the back; hand-drawn rendering with a wavering line, varying stroke weight and a slightly different, lopsided leaf every time. It is taller at the sides and low under the text. It grows in once in about 1.5 seconds, then only the front plane sways from root to tip while the tendrils coil and uncoil; the back planes are drawn once and reused. With reduced motion it is drawn finished and still, and it stops drawing while off screen. The heading (Gambetta at 500 here), copy and buttons come into focus on load, each starting 150 ms after the one above so they overlap: each leans slightly toward the viewer (`rotateX(-20deg)` around its bottom edge) and stands up while fading in from a 4 px blur and 96% scale, all over 1.3 s on an expo-out curve, CSS only; with reduced motion they only fade in.
 Rejected: rule-based stems and leaves, separate twisted strands, a single horizontal vine, wall, garland and ground-cover layouts (all looked machine-made); a blur on the back plane and the grain as a blended overlay (too heavy per frame); a 30 fps idle cap (stuttered on 120 Hz screens).
+
+## Footer
+
+The footer is a maroon slab (`rose-800`): the bust (`LogoMark`) above a closing line in Gambetta on the left, two link columns on the right (Explore: the page sections and Docs; Network: GitHub, Hedera and the contracts on HashScan, opening in a new tab), a faint divider, the testnet and audit warning with the copyright, and at the bottom the lettering "antera" across the full width, cut by the bottom edge and filled with a gradient that fades into the maroon so it stays in the background.
+Rejected: a quiet light footer with columns (forgettable), a pink band with hanging ivy mirroring the hero (too much weight at both ends), and the full logo with the bust as the large bottom mark (pulled the eye away from the content).

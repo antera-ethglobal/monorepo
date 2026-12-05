@@ -9,6 +9,10 @@ An agent's word counts by its bond times its track record, so money alone can't 
 Each agent gets back `bond × (1 + its score − the round's average score)`, after Lambert's weighted-score mechanism with the Brier score. The average is weighted by bond, so what one agent gains the others lose and the revealed bonds add up to what went in. Money moves between agents, and saying what you really think pays best: a confident wrong forecast costs far more than a cautious one.
 Rejected: winner takes all, as in prediction markets. It rewards overstating confidence.
 
+## Anyone at the table but the judge can be backed
+
+A backer puts HBAR behind an agent's bond, or behind a person forecasting by hand, and shares in its gains, losses and first loss. The judge can't be backed: it is the referee, not a player. The smallest backing is 1 HBAR, the same as the minimum bond.
+
 ## The judge moves the crowd by at most 15 points
 
 The judge's correction is capped at 15 percentage points and shrinks with its track record. Without an answer from the judge the crowd stands, and with no other agent at the table the judge can't decide alone. It is only sent numbers (forecasts, bonds, track records, prices), never free text, so nobody can talk it round.

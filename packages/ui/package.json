@@ -8,6 +8,7 @@
     "./cn": "./src/cn.ts",
     "./icons": "./src/icons.ts",
     "./menu": "./src/menu.tsx",
+    "./sheet": "./src/sheet.tsx",
     "./styles.css": "./src/styles.css",
     "./text-morph": "./src/text-morph.ts"
   },

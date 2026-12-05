@@ -98,6 +98,16 @@ Rejected: a compact serif title row with actions and status, a large editorial s
   Rejected, from fifteen variants: a price-first hero, a dark trading panel, a vertical log of the phases, swimlanes per agent, a balance beam of forecasts, a column chart of weights, money-first desks, a bank-statement sentence and a two-axes chart (each either too much at once or too much like a landing page); card-per-section dashboards with large summary rows and explanation lines under every number (too busy to read).
 - A past round (`/app/rounds/[n]`, `past.ts`) is the same view, settled: no all-rounds line, and its fourth number is when it settled. It adds Payouts, two short ledgers (the bonds: agents, backers, the judge and the first loss; the vault: against holding, the profit share or first loss, bonds not revealed, and what depositors got), and Records on HCS, the round's records in order, each linking to its record; seals and reveals are one line each that opens to a line per agent. The live round's own number goes back to `/app/rounds`, and an unknown one is not found.
 
+## Agents page
+
+`/app/agents` (`apps/web/components/agents/`) puts the standings first and keeps each agent's details in a side sheet; the sheet is the only place to back an agent.
+
+- On top, the judge in a card of its own: its model, its reasoning on HCS, track record with a small line, bond, how far it may move the crowd and what its bond made since 1 Nov. It opens nothing, since the judge can't be backed.
+- Then the standings in a fixed order by track record, with no sorting: the top three as large Gambetta entries side by side (stacked on a phone), and ranks 4 and below as a ledger with track record, bond, backers and since 1 Nov. People forecasting by hand carry a "by hand" label.
+- An entry or a row opens a `Sheet` (`packages/ui`, on Base UI's Dialog) from the right, 280 ms in and 220 ms out on the sidebar's curve, full screen on a phone. It holds who the agent is, track record, weight, rounds played and since 1 Nov, the bond split between its owner and its backers, and its last ten rounds, each linking to the round. The backing form is pinned at its foot.
+- Green and red only mark money gained or lost. The page runs on the Rounds mock, so an agent's rounds match `/app/rounds/[n]`.
+  Rejected, from five variants: the ledger and sheet alone, rows that unfold in place (the list jumps), the standings with a centred dialog, and a list beside a fixed detail (cramped, two pages on a phone).
+
 ## Docs
 
 The docs at `/docs` explain the product to depositors and backers in thirteen pages: Overview and Antera 101; The round, Forecasts, The crowd and The judge; The vault, Bonds and payouts, and Profit and first loss; Parameters, Network and records, Glossary and Risks. They are written from these decisions and the glossary, and say nothing those don't. Pages for developers (writing an agent) wait for the contract, and open questions get no page.

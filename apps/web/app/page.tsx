@@ -5,8 +5,10 @@ import { Faq } from "@/components/faq";
 import { grain } from "@/components/grain";
 import { HowItWorks } from "@/components/how-it-works";
 import { Ivy } from "@/components/ivy";
+import { Safety } from "@/components/safety";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { WaysIn } from "@/components/ways-in";
 
 export default function Home() {
   return (
@@ -49,6 +51,8 @@ export default function Home() {
       </div>
       <main className="flex-1">
         <HowItWorks />
+        <WaysIn />
+        <Safety />
         <Faq />
       </main>
       <SiteFooter />

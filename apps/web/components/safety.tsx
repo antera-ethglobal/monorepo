@@ -1,0 +1,63 @@
+import { RiSafe2Line, RiScales3Line, RiShieldCheckLine } from "@repo/ui/icons";
+
+// Straight from docs/decisions/economics.md; the wording is the user's to edit. `from` and
+// `to` are where the limit lies on a line from 0 to 100: a fifth of the bonds, the vault's
+// range, and the judge's 15 points either side of a crowd at 50.
+const limits = [
+  {
+    label: "First loss",
+    Icon: RiShieldCheckLine,
+    figure: "20%",
+    from: 0,
+    to: 20,
+    body: "of a round's bonds pay for a vault loss before any deposit does.",
+  },
+  {
+    label: "Vault range",
+    Icon: RiSafe2Line,
+    figure: "25–75%",
+    from: 25,
+    to: 75,
+    body: "The vault's HBAR share never leaves this range, and one trade is at most 20 HBAR.",
+  },
+  {
+    label: "Judge's reach",
+    Icon: RiScales3Line,
+    figure: "15 pts",
+    from: 35,
+    to: 65,
+    body: "The most the judge can move the crowd. It is only sent numbers, so nobody can talk it round.",
+  },
+];
+
+// The landing's "Safety": the three limits stated as figures straight on the page, with no
+// panel or motion. Under each figure a thin line shows how much of the whole the limit is.
+export function Safety() {
+  return (
+    <section id="safety" className="mx-auto w-full max-w-6xl scroll-mt-8 px-6 pt-40 md:pt-64">
+      <h2 className="type-title-1 font-medium text-balance">Built to lose small</h2>
+      <dl className="mt-14 grid gap-12 md:grid-cols-3 md:gap-0 md:divide-x md:divide-border">
+        {limits.map(({ label, Icon, figure, from, to, body }) => (
+          <div key={label} className="flex flex-col md:px-10 md:first:pl-0 md:last:pr-0">
+            <dt className="flex items-center gap-3 type-label text-rose-800">
+              <span className="grid size-9 place-items-center rounded-full bg-rose-100">
+                <Icon className="size-[18px]" />
+              </span>
+              {label}
+            </dt>
+            <dd className="mt-6 font-serif text-6xl leading-none tracking-tight text-rose-800 md:text-7xl">
+              {figure}
+            </dd>
+            <dd className="relative mt-7 h-1.5 rounded-full bg-rose-100" aria-hidden>
+              <span
+                className="absolute inset-y-0 rounded-full bg-rose-800"
+                style={{ left: `${from}%`, width: `${to - from}%` }}
+              />
+            </dd>
+            <dd className="mt-5 max-w-xs text-pretty text-fg-muted">{body}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}

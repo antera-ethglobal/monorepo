@@ -34,7 +34,7 @@ const questions = [
 // Heading and a way out on the left, staying in view; the questions on the right, first one open.
 export function Faq() {
   return (
-    <section id="faq" className="mx-auto w-full max-w-6xl scroll-mt-8 px-6 py-24 md:py-32">
+    <section id="faq" className="mx-auto w-full max-w-6xl scroll-mt-8 px-6 py-40 md:py-64">
       <div className="grid gap-12 md:grid-cols-[2fr_3fr] md:gap-16">
         <div className="flex flex-col items-start gap-6 md:sticky md:top-12 md:self-start">
           <h2 className="type-title-1 text-balance">Before you deposit</h2>

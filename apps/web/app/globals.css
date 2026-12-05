@@ -27,3 +27,8 @@
     }
   }
 }
+
+/* The app shell never rubber-bands past its edges. */
+html:has([data-app-shell]) {
+  overscroll-behavior: none;
+}

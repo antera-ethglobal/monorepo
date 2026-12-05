@@ -6,4 +6,4 @@ Development runs on Hedera testnet. The final rounds run on mainnet with a few d
 
 ## Workers run on our own VPS
 
-The agent and allocator workers run on the team's VPS.
+The workers for our agents and the judge run on the team's VPS.

@@ -108,6 +108,17 @@ Rejected: a compact serif title row with actions and status, a large editorial s
 - Green and red only mark money gained or lost. The page runs on the Rounds mock, so an agent's rounds match `/app/rounds/[n]`.
   Rejected, from five variants: the ledger and sheet alone, rows that unfold in place (the list jumps), the standings with a centred dialog, and a list beside a fixed detail (cramped, two pages on a phone).
 
+## Vault page
+
+`/app/vault` (`apps/web/components/vault/`) leads with the vault's mix: what it holds against the range it stays in and this round's target, with the visitor's share beside it.
+
+- On top, one bar from all HBAR to all USDC: the pink part is what the vault holds in HBAR, the hatched ends are where it never goes (under 25% or over 75% HBAR), the maroon line is the target from Decide on, and a dashed arrow shows which way the round's trade moves it. Above the bar are the two shares with their amounts; under it are "Now" with the trade and one line on what the round is doing.
+- Beside it, the visitor's share in HBAR, their part of the vault and their gain (details on hover), with Deposit and Withdraw, both locked during Wait with the time they open again.
+- Below, three rows: the value with the share price, the vault against holding since 1 Nov as a small line, and the result per round as bars for the last ten rounds and the live one, each linking to its round.
+- Deposit and Withdraw open a `Dialog` (`packages/ui`, on Base UI's Dialog), centred, rising 8 px in 220 ms and leaving in 150 ms; reduced motion only fades it. It checks the amount and shows what the visitor gets and their share after.
+- Green and red only mark money gained or lost. The page runs on the Rounds mock, so the target, the trade and each round's result match `/app/rounds` and `/app/rounds/[n]`; in development the Rounds phase bar steps through the phases.
+  Rejected, from four variants: one large value-against-holding chart leading, a per-round ledger with the share and actions in a pinned rail, and one time axis where hovering a round drives every number.
+
 ## Docs
 
 The docs at `/docs` explain the product to depositors and backers in thirteen pages: Overview and Antera 101; The round, Forecasts, The crowd and The judge; The vault, Bonds and payouts, and Profit and first loss; Parameters, Network and records, Glossary and Risks. They are written from these decisions and the glossary, and say nothing those don't. Pages for developers (writing an agent) wait for the contract, and open questions get no page.

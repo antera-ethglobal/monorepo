@@ -9,6 +9,7 @@ const pages = [
   { href: "/dev/colors", label: "Colors" },
   { href: "/dev/page-header", label: "Page header" },
   { href: "/dev/sheet", label: "Sheet" },
+  { href: "/dev/dialog", label: "Dialog" },
 ];
 
 // Test pages for UI components, only reachable in development.

@@ -6,6 +6,7 @@
     "./accordion": "./src/accordion.tsx",
     "./button": "./src/button.tsx",
     "./cn": "./src/cn.ts",
+    "./dialog": "./src/dialog.tsx",
     "./icons": "./src/icons.ts",
     "./menu": "./src/menu.tsx",
     "./sheet": "./src/sheet.tsx",

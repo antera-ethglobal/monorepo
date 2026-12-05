@@ -2,14 +2,11 @@ import { Button } from "@repo/ui/button";
 import { RiArrowRightLine } from "@repo/ui/icons";
 import Link from "next/link";
 import { Faq } from "@/components/faq";
+import { grain } from "@/components/grain";
+import { HowItWorks } from "@/components/how-it-works";
 import { Ivy } from "@/components/ivy";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-
-// Print grain over the hero: fine fractal noise tinted toward the maroon.
-const grain = `url("data:image/svg+xml,${encodeURIComponent(
-  "<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .31 0 0 0 0 .01 0 0 0 0 .1 0 0 0 .14 0'/></filter><rect width='100%' height='100%' filter='url(#n)'/></svg>",
-)}")`;
 
 export default function Home() {
   return (
@@ -51,6 +48,7 @@ export default function Home() {
         </section>
       </div>
       <main className="flex-1">
+        <HowItWorks />
         <Faq />
       </main>
       <SiteFooter />

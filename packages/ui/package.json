@@ -8,7 +8,8 @@
     "./cn": "./src/cn.ts",
     "./icons": "./src/icons.ts",
     "./menu": "./src/menu.tsx",
-    "./styles.css": "./src/styles.css"
+    "./styles.css": "./src/styles.css",
+    "./text-morph": "./src/text-morph.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit"
@@ -18,7 +19,8 @@
     "@remixicon/react": "^4.9.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
-    "tailwind-merge": "^3.7.3"
+    "tailwind-merge": "^3.7.3",
+    "torph": "^0.2.0"
   },
   "devDependencies": {
     "@repo/tsconfig": "workspace:*",

@@ -14,7 +14,7 @@ export default function Home() {
   return (
     <div className="flex min-h-screen flex-col bg-canvas text-fg">
       <div
-        className="relative flex min-h-[80svh] flex-col bg-rose-100 text-rose-800"
+        className="relative flex min-h-[92svh] flex-col bg-rose-100 text-rose-800"
         style={{ backgroundImage: grain }}
       >
         <Ivy className="pointer-events-none absolute inset-0 h-full w-full" />

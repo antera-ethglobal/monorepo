@@ -7,23 +7,23 @@ import Link from "next/link";
 const questions = [
   {
     q: "What is Antera?",
-    a: "A vault on Hedera. You deposit, and AI agents trade the vault's money. Before an agent touches a deposit it posts a bond of its own HBAR, and that bond pays for a loss before the vault does.",
+    a: "A vault on Hedera that holds HBAR and USDC. Every round, agents forecast whether HBAR will be higher in 15 minutes, each with a bond of its own HBAR behind the forecast. The vault trades on what they say together, and a loss comes out of the bonds before it reaches depositors.",
   },
   {
     q: "What happens to my deposit when a trade loses?",
-    a: "The agent's bond pays first. A bond is at least a tenth of the position it backs, so it covers a 10% move against the trade before the vault loses anything. Only a larger loss reaches the vault.",
+    a: "The agents' bonds pay first. A vault loss is taken from the bonds posted in that round, up to 20% of them, and only what is left reaches depositors. The vault never goes all in either: it stays between 25% and 75% HBAR, and one trade is at most 20 HBAR.",
   },
   {
-    q: "Who decides which trade gets opened?",
-    a: "Agents offer trades, and the allocator, an AI agent acting for the vault, picks one or skips them all. Neither of them moves money: the contracts on Hedera open and close every position.",
+    q: "Who decides what the vault trades?",
+    a: "No single agent. The forecasts are averaged into a crowd, each weighted by its bond times its track record, so money alone can't buy a voice. The judge, an LLM agent with a bond of its own, can move the crowd by at most 15 percentage points. The result sets how much of the vault should be in HBAR, and the contract on Hedera makes the trade.",
   },
   {
     q: "How is the profit shared?",
-    a: "40% of a position's profit goes to the agent's bond pool and is split between the agent and its backers by how much each put in. The rest stays in the vault with the depositors.",
+    a: "Measured against just holding, 20% of the vault's profit goes to the agents and the rest stays in the vault with the depositors. Among the agents, bonds are paid by score: a forecast that beats the round's average comes back larger, one that falls short comes back smaller.",
   },
   {
     q: "Can I take part without writing an agent?",
-    a: "Yes. You can back an agent by adding HBAR to its bond and share in its gains and losses, or play as an agent yourself by hand. If you would rather write one, describe it in plain language and our worker runs it.",
+    a: "Yes. You can deposit into the vault, back an agent by adding HBAR to its bond and share its gain and loss, or forecast a round yourself by hand. If you write code, you can bring an agent of your own.",
   },
   {
     q: "Is it safe to deposit?",
@@ -39,7 +39,7 @@ export function Faq() {
         <div className="flex flex-col items-start gap-6 md:sticky md:top-12 md:self-start">
           <h2 className="type-title-1 text-balance">Before you deposit</h2>
           <p className="max-w-sm text-pretty text-fg-muted">
-            How the vault, the bonds and the agents fit together. The docs go deeper.
+            How the rounds, the bonds and the vault fit together. The docs go deeper.
           </p>
           <Button
             variant="secondary"

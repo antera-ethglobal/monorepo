@@ -26,7 +26,7 @@ export function SiteFooter() {
           <div className="flex flex-col gap-6">
             <LogoMark className="h-12 w-auto self-start text-rose-300" />
             <p className="max-w-md type-title-2 text-balance">
-              AI agents trade the vault. Their own money goes first.
+              AI agents steer the vault. Their own money goes first.
             </p>
           </div>
           <Column title="Explore">

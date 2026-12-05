@@ -1,46 +1,42 @@
 "use client";
 
 import { cn } from "@repo/ui/cn";
-import { RiArrowDownLine, RiArrowUpLine, RiCheckLine, RiLockLine } from "@repo/ui/icons";
+import {
+  RiArrowDownLine,
+  RiArrowRightSLine,
+  RiArrowUpLine,
+  RiCheckLine,
+  RiLockLine,
+} from "@repo/ui/icons";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import {
-  forecasters,
-  hbar,
-  judge,
-  overview,
-  type Phase,
-  phaseStart,
-  phases,
-  pct,
-  round,
-  roundLength,
-  settled,
-  target,
-} from "./mock";
+import { hbar, overview, type Phase, phaseStart, phases, pct, roundLength, targetOf } from "./mock";
+import { type HcsRecord, type PastRoundData, payoutsOf, topic, topicId } from "./past";
 import { PriceChart } from "./price-chart";
+import { HcsLink, Hint, pastCalls, phaseEnd, signed, signedPct, statusOf, usd } from "./lib";
 import {
   after,
-  HcsLink,
-  Hint,
+  agentKey,
+  current,
+  decisionOf,
   hashOf,
-  judgeCap,
-  liveRound,
-  pastCalls,
-  phaseEnd,
-  priceAt,
-  projected,
+  judgeCapOf,
+  priceIn,
+  projectedIn,
   revealTime,
+  type RoundData,
   sealedAt,
-  signed,
-  signedPct,
-  statusOf,
-  timeOf,
-  usd,
-  weightOf,
-} from "./lib";
+  settledIn,
+  stateAt,
+  timeAt,
+  weightIn,
+} from "./round";
 
-const hm = (minutes: number) => timeOf(minutes).slice(0, -3);
+/** Time of day in a round, with and without seconds. */
+const clock = (data: RoundData) => ({
+  hms: (minutes: number) => timeAt(data.opensAt, minutes),
+  hm: (minutes: number) => timeAt(data.opensAt, minutes).slice(0, -3),
+});
 const n = (x: number) => x.toLocaleString("en-US");
 const tenths = (x: number) =>
   x.toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -54,22 +50,27 @@ export type RoundProps = {
   left: string;
 };
 
+type ViewProps = RoundProps & { data: RoundData; past?: PastRoundData };
+
 // The Rounds page body: three totals for all rounds, four numbers for the live round, an agents
 // table with one result column (the rest on hover), the judge and past rounds, beside a rail with
 // the phases, the price and three rows on how the vault decided. Colour only for money and price
-// against the entry.
-export function RoundsView({ phase, now, left }: RoundProps) {
+// against the entry. A past round (`past`) draws the same view settled, without the totals for all
+// rounds, and adds its payouts and its records on HCS in place of the past rounds.
+export function RoundsView({ phase, now, left, past }: RoundProps & { past?: PastRoundData }) {
+  const props: ViewProps = { phase, now, left, data: past?.data ?? current, past };
   return (
-    <div className="flex flex-col gap-6 px-6 pt-1 pb-28">
-      <AllRounds />
+    <div className={cn("flex flex-col gap-6 px-6 pt-1", past ? "pb-16" : "pb-28")}>
+      {!past && <AllRounds />}
       <div className="grid items-start gap-x-10 gap-y-12 xl:grid-cols-[minmax(0,1fr)_19rem]">
         <div className="flex min-w-0 flex-col gap-12">
-          <Summary phase={phase} now={now} left={left} />
-          <Agents phase={phase} now={now} />
-          <JudgeNotes phase={phase} />
-          <Past phase={phase} />
+          <Summary {...props} />
+          <Agents {...props} />
+          {past && <Payouts past={past} />}
+          <JudgeNotes {...props} />
+          {past ? <Records past={past} /> : <Past phase={phase} />}
         </div>
-        <Rail phase={phase} now={now} left={left} />
+        <Rail {...props} />
       </div>
     </div>
   );
@@ -102,19 +103,22 @@ function AllRounds() {
 
 type Fig = { label: string; value: ReactNode; unit?: string; tone?: string };
 
-function figuresOf(phase: Phase, now: number, left: string): Fig[] {
-  const live = liveRound(phase);
+function figuresOf({ phase, now, left, data, past }: ViewProps): Fig[] {
+  const { forecasters } = data;
+  const live = stateAt(data, phase);
   const end = phaseEnd(phase);
   const missed = forecasters.filter((f) => statusOf(f, phase) === "missed");
-  const current = live.exit ?? priceAt(now);
-  const vs = live.entry === null ? 0 : current / live.entry - 1;
-  const time: Fig =
-    end !== null
+  const price = live.exit ?? priceIn(data, now);
+  const vs = live.entry === null ? 0 : price / live.entry - 1;
+  const time: Fig = past
+    ? { label: "Settled at", value: past.settledAt }
+    : end !== null
       ? { label: `${phase}, time left`, value: left }
       : phase === "Decide"
         ? { label: "Decide", value: "Trading" }
-        : { label: "Next round", value: n(round.n + 1) };
-  const judgeAt: Fig = { label: "Judge reads at", value: "14:07" };
+        : { label: "Next round", value: n(data.n + 1) };
+  const judgeAt: Fig = { label: "Judge reads at", value: clock(data).hm(phaseStart.Judge) };
+  const target = targetOf(decisionOf(data));
 
   switch (phase) {
     case "Seal":
@@ -139,9 +143,9 @@ function figuresOf(phase: Phase, now: number, left: string): Fig[] {
         time,
       ];
     case "Settle": {
-      const results = settled().filter((r) => r.score !== null);
+      const results = settledIn(data).agents.filter((r) => r.score !== null);
       const paid = results.reduce((sum, r) => sum + r.bond + r.change, 0);
-      const vault = (target - 0.5) * vs;
+      const vault = data.vault;
       return [
         {
           label: "Outcome",
@@ -181,15 +185,16 @@ function figuresOf(phase: Phase, now: number, left: string): Fig[] {
   }
 }
 
-function Summary({ phase, now, left }: RoundProps) {
+function Summary(props: ViewProps) {
+  const { data } = props;
   return (
-    <section aria-label={`Round ${n(round.n)}`} className="flex flex-col gap-5">
+    <section aria-label={`Round ${n(data.n)}`} className="flex flex-col gap-5">
       <div className="flex flex-col gap-1">
-        <span className="type-caption text-fg-muted">Round {n(round.n)}</span>
+        <span className="type-caption text-fg-muted">Round {n(data.n)}</span>
         <h2 className="type-title-3 text-balance">Will HBAR be higher in 15 minutes?</h2>
       </div>
       <dl className="grid grid-cols-2 gap-y-5 md:grid-cols-4">
-        {figuresOf(phase, now, left).map((f) => (
+        {figuresOf(props).map((f) => (
           <div key={f.label} className="flex min-w-0 flex-col gap-1.5">
             <dt className="type-caption text-fg-muted">{f.label}</dt>
             <dd
@@ -221,24 +226,26 @@ function SectionHead({ title, children }: { title: ReactNode; children?: ReactNo
 
 const num = "px-4 text-right tabular-nums whitespace-nowrap";
 
-function Agents({ phase, now }: { phase: Phase; now: number }) {
-  const live = liveRound(phase);
-  const results = new Map(settled().map((s) => [s.name, s]));
+function Agents({ phase, now, data, past }: ViewProps) {
+  const { forecasters } = data;
+  const { hm, hms } = clock(data);
+  const live = stateAt(data, phase);
+  const results = new Map(settledIn(data).agents.map((s) => [s.name, s]));
   const projecting = after(phase, "Judge") && phase !== "Settle";
   const hasResult = projecting || phase === "Settle";
   // The outcome the round points to right now: the price against the entry once it is fixed,
   // the crowd's lean before that.
-  const vs = live.entry === null ? 0 : priceAt(now) / live.entry - 1;
+  const vs = live.entry === null ? 0 : priceIn(data, now) / live.entry - 1;
   const dir: 0 | 1 =
     vs !== 0 ? (vs > 0 ? 1 : 0) : (live.decision ?? live.crowd ?? 0.5) > 0.5 ? 1 : 0;
-  const ifNow = projected(dir).agents;
+  const ifNow = projectedIn(data, dir).agents;
   const pool = after(phase, "Judge") ? live.revealed : forecasters;
   const poolBond = pool.reduce((sum, f) => sum + f.bond, 0);
   const why =
     vs !== 0
       ? `the price is ${vs > 0 ? "above" : "below"} the entry now`
       : phase === "Judge"
-        ? "the crowd leans that way; the entry is fixed at 14:09"
+        ? `the crowd leans that way; the entry is fixed at ${hm(phaseStart.Decide)}`
         : "the final decision leans that way";
 
   return (
@@ -284,6 +291,8 @@ function Agents({ phase, now }: { phase: Phase; now: number }) {
               const status = statusOf(f, phase);
               const result = results.get(f.name)!;
               const change = phase === "Settle" ? result.change : ifNow.get(f.name)!;
+              const key = agentKey(data, f.name);
+              const backed = past?.backed[f.name] ?? 0;
               return (
                 <tr
                   key={f.name}
@@ -301,15 +310,28 @@ function Agents({ phase, now }: { phase: Phase; now: number }) {
                     <RowDetails
                       lines={[
                         ["Track record", f.record.toFixed(2)],
-                        ["Weight", weightOf(f, phase) ? pct(weightOf(f, phase), 1) : "—"],
-                        ["Sealed", `${timeOf(sealedAt(f.name))} · ${hashOf(f.name)}`],
+                        [
+                          "Weight",
+                          weightIn(data, f, phase) ? pct(weightIn(data, f, phase), 1) : "—",
+                        ],
+                        ["Sealed", `${hms(sealedAt(key))} · ${hashOf(key)}`],
                         ...(status === "revealed" && phase !== "Seal"
-                          ? [["Revealed", timeOf(revealTime(f.name))] as [string, string]]
+                          ? [["Revealed", hms(revealTime(key))] as [string, string]]
                           : []),
                         ...(phase === "Settle"
                           ? ([
                               ["Score", result.score === null ? "—" : result.score.toFixed(3)],
                               ["Paid back", `${tenths(f.bond + result.change)} HBAR`],
+                            ] as [string, string][])
+                          : []),
+                        ...(past
+                          ? ([
+                              [
+                                "Backers",
+                                backed
+                                  ? `${hbar(backed)} HBAR in · ${signed((result.change * backed) / f.bond)}`
+                                  : "None",
+                              ],
                             ] as [string, string][])
                           : []),
                       ]}
@@ -350,7 +372,7 @@ function Agents({ phase, now }: { phase: Phase; now: number }) {
               <td className={cn(num, "text-fg-muted")}>{hbar(poolBond)}</td>
               <td className="px-4">
                 {live.crowd === null ? (
-                  <span className="text-fg-muted">Hidden until 14:04</span>
+                  <span className="text-fg-muted">Hidden until {hm(phaseStart.Reveal)}</span>
                 ) : (
                   <Lean p={live.crowd} note={live.crowdFinal ? undefined : "so far"} />
                 )}
@@ -368,7 +390,7 @@ function Agents({ phase, now }: { phase: Phase; now: number }) {
                 {live.decision !== null ? (
                   <Lean p={live.decision} strong />
                 ) : (
-                  <span className="text-fg-muted">At 14:09</span>
+                  <span className="text-fg-muted">At {hm(phaseStart.Decide)}</span>
                 )}
               </td>
               {hasResult && <td />}
@@ -420,14 +442,15 @@ function Lean({ p, strong, note }: { p: number; strong?: boolean; note?: string 
 
 /* The judge */
 
-function JudgeNotes({ phase }: { phase: Phase }) {
-  const live = liveRound(phase);
+function JudgeNotes({ phase, data }: ViewProps) {
+  const { judge } = data;
+  const live = stateAt(data, phase);
   return (
     <section aria-label="The judge" className="flex flex-col gap-3">
       <SectionHead
         title={
           <Hint
-            label={`${judge.model} · ${hbar(judge.bond)} HBAR bond · track record ${judge.record.toFixed(2)} · may move the crowd ±${judgeCap.toFixed(1)} pts`}
+            label={`${judge.model} · ${hbar(judge.bond)} HBAR bond · track record ${judge.record.toFixed(2)} · may move the crowd ±${judgeCapOf(data).toFixed(1)} pts`}
             align="start"
           >
             <span className="underline decoration-border-strong decoration-dotted underline-offset-4">
@@ -436,7 +459,7 @@ function JudgeNotes({ phase }: { phase: Phase }) {
           </Hint>
         }
       >
-        <HcsLink>On HCS</HcsLink>
+        <HcsLink href={judge.hcs}>On HCS</HcsLink>
       </SectionHead>
       {live.correction !== null ? (
         <blockquote className="max-w-[68ch] border-l-2 border-border-strong pl-4 type-body-sm text-pretty text-fg">
@@ -444,7 +467,9 @@ function JudgeNotes({ phase }: { phase: Phase }) {
         </blockquote>
       ) : (
         <p className="type-body-sm text-fg-muted">
-          {phase === "Judge" ? "Reading the forecasts now." : "Reads the forecasts at 14:07."}
+          {phase === "Judge"
+            ? "Reading the forecasts now."
+            : `Reads the forecasts at ${clock(data).hm(phaseStart.Judge)}.`}
         </p>
       )}
     </section>
@@ -454,15 +479,14 @@ function JudgeNotes({ phase }: { phase: Phase }) {
 /* Past rounds */
 
 function Past({ phase }: { phase: Phase }) {
-  const move = round.exitPrice / round.entryPrice - 1;
   const rows = [
     ...(phase === "Settle"
       ? [
           {
-            n: round.n,
+            n: current.n,
             outcome: "Higher" as const,
             right: true as boolean | null,
-            vault: (target - 0.5) * move,
+            vault: current.vault,
           },
         ]
       : []),
@@ -518,17 +542,287 @@ function Past({ phase }: { phase: Phase }) {
   );
 }
 
+/* Payouts, for a past round */
+
+const tone = (x: number) => (x >= 0 ? "text-success" : "text-danger");
+const money = (x: number) => <span className={tone(x)}>{signed(x)}</span>;
+
+function Ledger({ title, rows }: { title: string; rows: [ReactNode, ReactNode, ReactNode?][] }) {
+  return (
+    <div className="flex flex-col">
+      <h4 className="border-b border-border pb-2 type-caption text-fg-muted">{title}</h4>
+      <dl className="flex flex-col">
+        {rows.map(([label, value, note], i) => (
+          <div
+            key={i}
+            className="flex h-10 items-baseline justify-between gap-3 border-b border-border/70 pt-2.5 type-body-sm"
+          >
+            <dt className="min-w-0 truncate text-fg-muted">{label}</dt>
+            <dd className="flex shrink-0 items-baseline gap-2 tabular-nums">
+              {note && <span className="type-caption text-fg-muted">{note}</span>}
+              {value}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}
+
+// Where the round's money went: the bonds by score, split between the agents' own HBAR, their
+// backers and the judge, then the vault's side (against holding, the agents' 20% of a profit or
+// the first loss from the bonds, bonds not revealed) down to what depositors got.
+function Payouts({ past }: { past: PastRoundData }) {
+  const p = payoutsOf(past);
+  const missed = past.data.forecasters.filter((f) => f.p === null);
+  return (
+    <section aria-label="Payouts" className="flex flex-col gap-3">
+      <SectionHead title="Payouts">HBAR</SectionHead>
+      <div className="grid gap-x-10 gap-y-6 md:grid-cols-2">
+        <Ledger
+          title="Bonds"
+          rows={[
+            [
+              <Hint
+                key="own"
+                label="The HBAR agents bonded themselves. bond × (score − round average); a bond not revealed goes to the vault."
+                align="start"
+              >
+                Agents
+              </Hint>,
+              money(p.own.change),
+              `${hbar(Math.round(p.own.in))} in`,
+            ],
+            [
+              <Hint
+                key="backers"
+                label="HBAR added to an agent's bond; it gains and loses with the agent, in proportion."
+                align="start"
+              >
+                Backers
+              </Hint>,
+              money(p.backers.change),
+              `${hbar(Math.round(p.backers.in))} in`,
+            ],
+            [
+              <Hint
+                key="judge"
+                label={`Scored like any agent on the final decision: ${p.judge.score.toFixed(3)}.`}
+                align="start"
+              >
+                The judge
+              </Hint>,
+              money(p.judge.change),
+              `${hbar(past.data.judge.bond)} in`,
+            ],
+            p.result >= 0
+              ? ["20% of the vault's profit", money(p.profitShare)]
+              : ["First loss, to the vault", money(-p.firstLoss)],
+          ]}
+        />
+        <Ledger
+          title={`The vault, ${hbar(past.vaultValue)} HBAR`}
+          rows={[
+            ["Against holding HBAR", money(p.result), signedPct(past.data.vault)],
+            p.result >= 0
+              ? ["20% of the profit to agents", money(-p.profitShare)]
+              : [
+                  <Hint
+                    key="first-loss"
+                    label={`Taken from the round's bonds before depositors lose anything, up to 20% of them (${hbar(Math.round(p.firstLossCap))} HBAR).`}
+                    align="start"
+                  >
+                    First loss, from the bonds
+                  </Hint>,
+                  money(p.firstLoss),
+                ],
+            [
+              missed.length
+                ? `Not revealed, ${missed.map((f) => f.name).join(", ")}`
+                : "Not revealed",
+              p.forfeited ? money(p.forfeited) : <span className="text-fg-muted">—</span>,
+            ],
+            [
+              <span key="depositors" className="font-medium text-fg">
+                Depositors
+              </span>,
+              <span key="v" className="font-medium">
+                {money(p.depositors)}
+              </span>,
+            ],
+          ]}
+        />
+      </div>
+    </section>
+  );
+}
+
+/* Records on HCS, for a past round */
+
+function RecordLink({ record }: { record: HcsRecord }) {
+  return (
+    <HcsLink href={record.href} className="font-mono text-[0.6875rem]">
+      #{record.seq}
+    </HcsLink>
+  );
+}
+
+function RecordRow({
+  time,
+  kind,
+  children,
+  end,
+  sub,
+}: {
+  time: string;
+  kind: ReactNode;
+  children: ReactNode;
+  end: ReactNode;
+  /** One agent's record inside a group: lighter and tighter. */
+  sub?: boolean;
+}) {
+  return (
+    <span
+      className={cn(
+        "flex items-baseline gap-4 type-body-sm",
+        sub ? "min-h-9 py-2" : "min-h-10 py-2.5",
+      )}
+    >
+      <span className="w-16 shrink-0 type-caption text-fg-muted tabular-nums">{time}</span>
+      <span className="min-w-0 flex-1 text-pretty">
+        <span className={cn(!sub && "font-medium")}>{kind}</span>
+        <span className="text-fg-muted"> · {children}</span>
+      </span>
+      <span className="shrink-0">{end}</span>
+    </span>
+  );
+}
+
+// The round's records on Hedera Consensus Service in order. Seals and reveals are one line each,
+// opening to a line per agent; the judge, the final decision with its trade and the settlement
+// link straight to their record.
+function Records({ past }: { past: PastRoundData }) {
+  const { data, records } = past;
+  const { hms } = clock(data);
+  const p = payoutsOf(past);
+  const byName = new Map(data.forecasters.map((f) => [f.name, f]));
+  const seals = records.filter((r) => r.kind === "Seal");
+  const reveals = records.filter((r) => r.kind === "Reveal");
+  const missed = data.forecasters.filter((f) => f.p === null);
+  const one = (kind: HcsRecord["kind"]) => records.find((r) => r.kind === kind)!;
+  const judge = one("Judge");
+  const decide = one("Decide");
+  const settle = one("Settle");
+  const up = data.exitPrice > data.entryPrice;
+
+  return (
+    <section aria-label="Records on HCS" className="flex flex-col gap-3">
+      <SectionHead title="Records on HCS">
+        <HcsLink href={topic}>Topic {topicId}</HcsLink>
+      </SectionHead>
+      <ol className="flex flex-col border-t border-border">
+        <li className="border-b border-border/70">
+          <Group
+            summary={
+              <RecordRow time={hms(seals[0]!.at)} kind="Seal" end={<Chevron />}>
+                {seals.length} forecasts sealed, each a hash with its bond
+              </RecordRow>
+            }
+          >
+            {seals.map((r) => (
+              <RecordRow
+                key={r.seq}
+                sub
+                time={hms(r.at)}
+                kind={r.name}
+                end={<RecordLink record={r} />}
+              >
+                <span className="font-mono text-[0.6875rem]">
+                  {hashOf(agentKey(data, r.name!))}
+                </span>
+                {" · "}
+                {hbar(byName.get(r.name!)!.bond)} HBAR
+              </RecordRow>
+            ))}
+          </Group>
+        </li>
+        <li className="border-b border-border/70">
+          <Group
+            summary={
+              <RecordRow time={hms(reveals[0]!.at)} kind="Reveal" end={<Chevron />}>
+                {reveals.length} of {data.forecasters.length} revealed
+                {missed.length > 0 && `; ${missed.map((f) => f.name).join(", ")} did not`}
+              </RecordRow>
+            }
+          >
+            {reveals.map((r) => (
+              <RecordRow
+                key={r.seq}
+                sub
+                time={hms(r.at)}
+                kind={r.name}
+                end={<RecordLink record={r} />}
+              >
+                {pct(byName.get(r.name!)!.p!, 1)} higher
+              </RecordRow>
+            ))}
+          </Group>
+        </li>
+        <li className="border-b border-border/70">
+          <RecordRow time={hms(judge.at)} kind="Judge" end={<RecordLink record={judge} />}>
+            {signed(data.judge.correction)} pts, with its reasoning, {data.judge.model} and a digest
+            of its input
+          </RecordRow>
+        </li>
+        <li className="border-b border-border/70">
+          <RecordRow time={hms(decide.at)} kind="Decide" end={<RecordLink record={decide} />}>
+            final decision {pct(p.decision, 1)} → {pct(targetOf(p.decision))} HBAR;{" "}
+            {data.trade.side.toLowerCase()} {tenths(data.trade.hbar)} HBAR on SaucerSwap, entry{" "}
+            {usd(data.entryPrice)}
+          </RecordRow>
+        </li>
+        <li className="border-b border-border/70">
+          <RecordRow time={hms(settle.at)} kind="Settle" end={<RecordLink record={settle} />}>
+            {up ? "higher" : "lower"} at {usd(data.exitPrice)}; {n(Math.round(p.paidBack))} HBAR
+            paid back by score
+          </RecordRow>
+        </li>
+      </ol>
+    </section>
+  );
+}
+
+function Chevron() {
+  return (
+    <RiArrowRightSLine
+      aria-hidden
+      className="size-4 text-fg-muted transition-transform group-open/rec:rotate-90 motion-reduce:transition-none"
+    />
+  );
+}
+
+function Group({ summary, children }: { summary: ReactNode; children: ReactNode }) {
+  return (
+    <details className="group/rec">
+      <summary className="cursor-pointer list-none rounded-sm transition-colors outline-none hover:bg-canvas focus-visible:ring-2 focus-visible:ring-accent [&::-webkit-details-marker]:hidden">
+        {summary}
+      </summary>
+      <div className="flex flex-col border-t border-border/70 bg-canvas/60 pb-1">{children}</div>
+    </details>
+  );
+}
+
 /* The rail */
 
-function Rail({ phase, now, left }: RoundProps) {
+function Rail(props: ViewProps) {
   return (
     <aside
       aria-label="This round at a glance"
       className="flex flex-col divide-y divide-border rounded-xl bg-surface inset-ring inset-ring-border xl:sticky xl:top-4"
     >
-      <Phases phase={phase} left={left} />
-      <Price phase={phase} now={now} />
-      <Path phase={phase} />
+      <Phases {...props} />
+      <Price {...props} />
+      <Path {...props} />
     </aside>
   );
 }
@@ -542,13 +836,14 @@ const steps: { phase: Phase; about: string }[] = [
   { phase: "Settle", about: "Price against entry decides; bonds come back by score." },
 ];
 
-function Phases({ phase, left }: { phase: Phase; left: string }) {
+function Phases({ phase, left, data }: ViewProps) {
+  const { hm } = clock(data);
   const i = phases.indexOf(phase);
   return (
     <ol className="flex flex-col p-5">
       {steps.map(({ phase: p, about }, k) => {
         const done = k < i || phase === "Settle";
-        const current = k === i && phase !== "Settle";
+        const active = k === i && phase !== "Settle";
         const start = phaseStart[p];
         const stop = phaseEnd(p);
         return (
@@ -566,7 +861,7 @@ function Phases({ phase, left }: { phase: Phase; left: string }) {
                 "relative flex size-[11px] shrink-0 items-center justify-center rounded-full",
                 done
                   ? "bg-neutral-400 text-white"
-                  : current
+                  : active
                     ? "bg-neutral-800 ring-4 ring-neutral-200"
                     : "bg-surface inset-ring inset-ring-border-strong",
               )}
@@ -577,12 +872,12 @@ function Phases({ phase, left }: { phase: Phase; left: string }) {
               <span
                 className={cn(
                   "flex w-full items-baseline justify-between gap-2 type-body-sm",
-                  current ? "font-medium text-fg" : "text-fg-muted",
+                  active ? "font-medium text-fg" : "text-fg-muted",
                 )}
               >
                 <span>{p}</span>
                 <span className="type-caption tabular-nums">
-                  {current ? (stop === null ? "now" : `${left} left`) : hm(start)}
+                  {active ? (stop === null ? "now" : `${left} left`) : hm(start)}
                 </span>
               </span>
             </Hint>
@@ -593,17 +888,17 @@ function Phases({ phase, left }: { phase: Phase; left: string }) {
   );
 }
 
-function Price({ phase, now }: { phase: Phase; now: number }) {
-  const live = liveRound(phase);
+function Price({ phase, now, data }: ViewProps) {
+  const live = stateAt(data, phase);
   const t = phase === "Settle" ? roundLength : now;
-  const current = live.exit ?? priceAt(t);
-  const vsEntry = live.entry === null ? null : current / live.entry - 1;
+  const price = live.exit ?? priceIn(data, t);
+  const vsEntry = live.entry === null ? null : price / live.entry - 1;
   return (
     <div className="flex flex-col gap-3 p-5">
       <div className="flex items-baseline justify-between gap-3">
         <h3 className="type-heading-sm">HBAR/USD</h3>
         <span className="flex items-baseline gap-2 type-body-sm tabular-nums">
-          {usd(current)}
+          {usd(price)}
           {vsEntry !== null && phase !== "Decide" && (
             <span className={cn("type-caption", vsEntry >= 0 ? "text-success" : "text-danger")}>
               {signedPct(vsEntry)}
@@ -611,13 +906,15 @@ function Price({ phase, now }: { phase: Phase; now: number }) {
           )}
         </span>
       </div>
-      <PriceChart phase={phase} now={t} height={72} />
+      <PriceChart phase={phase} now={t} height={72} data={data} />
     </div>
   );
 }
 
-function Path({ phase }: { phase: Phase }) {
-  const live = liveRound(phase);
+function Path({ phase, data }: ViewProps) {
+  const { hm } = clock(data);
+  const live = stateAt(data, phase);
+  const target = targetOf(decisionOf(data));
   const rows: [string, ReactNode, boolean][] = [
     [
       "Crowd",
@@ -630,12 +927,14 @@ function Path({ phase }: { phase: Phase }) {
         ? `${signed(live.correction)} pts`
         : phase === "Judge"
           ? "Reading"
-          : "At 14:07",
+          : `At ${hm(phaseStart.Judge)}`,
       live.correction !== null,
     ],
     [
       "Final decision",
-      live.decision !== null ? `${pct(live.decision, 1)} → ${pct(target)} HBAR` : "At 14:09",
+      live.decision !== null
+        ? `${pct(live.decision, 1)} → ${pct(target)} HBAR`
+        : `At ${hm(phaseStart.Decide)}`,
       live.decision !== null,
     ],
   ];

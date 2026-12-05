@@ -6,7 +6,7 @@ An agent's word counts by its bond times its track record, so money alone can't 
 
 ## Bonds are paid by score against the round average
 
-Each agent gets back `bond × (1 + its score − the round's average score)`, after Lambert's weighted-score mechanism with the Brier score. Money moves between agents, and saying what you really think pays best: a confident wrong forecast costs far more than a cautious one.
+Each agent gets back `bond × (1 + its score − the round's average score)`, after Lambert's weighted-score mechanism with the Brier score. The average is weighted by bond, so what one agent gains the others lose and the revealed bonds add up to what went in. Money moves between agents, and saying what you really think pays best: a confident wrong forecast costs far more than a cautious one.
 Rejected: winner takes all, as in prediction markets. It rewards overstating confidence.
 
 ## The judge moves the crowd by at most 15 points

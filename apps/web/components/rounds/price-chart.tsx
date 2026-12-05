@@ -1,15 +1,11 @@
 "use client";
 
 import { useId, useState } from "react";
-import { type Phase, phaseStart, priceFrom, prices, roundLength } from "./mock";
-import { liveRound, priceMax, priceMin, signedPct, timeOf, usd, useWidth } from "./lib";
+import { type Phase, phaseStart, priceFrom, roundLength } from "./mock";
+import { signedPct, usd, useWidth } from "./lib";
+import { current, priceRangeOf, type RoundData, stateAt, timeAt } from "./round";
 
-const ticks = [
-  [priceFrom, "13:54"],
-  [0, "14:00"],
-  [phaseStart.Decide, "14:09"],
-  [roundLength, "14:24"],
-] as const;
+const tickAt = [priceFrom, 0, phaseStart.Decide, roundLength];
 
 // Chainlink's HBAR/USD from six minutes before the round to its end. Once the entry is fixed the
 // gap between price and entry is tinted green above and red below, so the round's standing reads
@@ -18,15 +14,21 @@ export function PriceChart({
   phase,
   now,
   height = 104,
+  data = current,
 }: {
   phase: Phase;
   now: number;
   height?: number;
+  /** The round to draw; the live round unless given. */
+  data?: RoundData;
 }) {
   const id = useId();
   const [ref, width] = useWidth<HTMLDivElement>();
   const [hover, setHover] = useState<number | null>(null);
-  const live = liveRound(phase);
+  const live = stateAt(data, phase);
+  const { prices } = data;
+  const { min: priceMin, max: priceMax } = priceRangeOf(data);
+  const timeOf = (t: number) => timeAt(data.opensAt, t);
   const h = height;
   const pad = 0.00035;
   const x = (t: number) => ((t - priceFrom) / (roundLength - priceFrom)) * width;
@@ -58,7 +60,7 @@ export function PriceChart({
           }}
           onPointerLeave={() => setHover(null)}
           role="img"
-          aria-label={`Chainlink HBAR/USD from 13:54${last ? `, ${usd(last.price)} at ${timeOf(last.t)}` : ""}`}
+          aria-label={`Chainlink HBAR/USD from ${timeOf(priceFrom).slice(0, -3)}${last ? `, ${usd(last.price)} at ${timeOf(last.t)}` : ""}`}
         >
           <defs>
             <clipPath id={`${id}-above`}>
@@ -138,15 +140,15 @@ export function PriceChart({
               />
             </>
           )}
-          {ticks.map(([t, label]) => (
+          {tickAt.map((t) => (
             <text
-              key={label}
+              key={t}
               x={x(t)}
               y={h + 13}
               textAnchor={t === priceFrom ? "start" : t === roundLength ? "end" : "middle"}
               className="fill-fg-muted text-[10px] tabular-nums"
             >
-              {label}
+              {timeOf(t).slice(0, -3)}
             </text>
           ))}
         </svg>

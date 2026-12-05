@@ -3,34 +3,16 @@
 import { cn } from "@repo/ui/cn";
 import { RiArrowRightUpLine } from "@repo/ui/icons";
 import { type ReactNode, useEffect, useRef, useState } from "react";
-import {
-  type Forecaster,
-  crowdOf,
-  finalDecision,
-  forecasters,
-  judge,
-  type Phase,
-  pastRounds,
-  phases,
-  phaseStart,
-  prices,
-  revealedAt,
-  round,
-} from "./mock";
+import { type Forecaster, judge, type Phase, pastRounds, phaseStart, round } from "./mock";
+import { current, priceIn, priceRangeOf, projectedIn, stateAt, timeAt, weightIn } from "./round";
 
 // Variant 15's helpers: what the live round looks like in a given phase, derived from the mock,
 // plus the small pieces the page draws (hints, HCS links, the price chart).
 
-export const after = (phase: Phase, other: Phase) => phases.indexOf(phase) >= phases.indexOf(other);
+export { after, hashOf, revealTime, sealedAt } from "./round";
 
-/** Time of day for minutes since opening, with seconds: 14:02:24. */
-export function timeOf(minutes: number) {
-  const total = Math.round((round.opensAt.h * 60 + round.opensAt.m + minutes) * 60);
-  const h = Math.floor(total / 3600);
-  const m = Math.floor((total % 3600) / 60);
-  const s = total % 60;
-  return `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
-}
+/** Time of day for minutes since the live round opened, with seconds: 14:02:24. */
+export const timeOf = (minutes: number) => timeAt(current.opensAt, minutes);
 
 export const usd = (x: number) => `$${x.toFixed(5)}`;
 export const signed = (x: number, digits = 1) =>
@@ -49,72 +31,22 @@ export function statusOf(f: Forecaster, phase: Phase): Status {
 }
 
 /** Each agent's share of the crowd: bond × track record over everyone who counts right now. */
-export function weightOf(f: Forecaster, phase: Phase) {
-  const pool = phase === "Seal" || phase === "Reveal" ? forecasters : revealedAt("Judge");
-  const total = pool.reduce((sum, a) => sum + a.bond * a.record, 0);
-  return pool.includes(f) ? (f.bond * f.record) / total : 0;
-}
+export const weightOf = (f: Forecaster, phase: Phase) => weightIn(current, f, phase);
 
 /** What each bond would gain or lose if HBAR ends higher (1) or lower (0); the judge too. */
-export function projected(outcome: 0 | 1) {
-  const revealed = revealedAt("Judge");
-  const score = (p: number) => 1 - (p - outcome) ** 2;
-  const avg = revealed.reduce((sum, f) => sum + score(f.p!), 0) / revealed.length;
-  return {
-    agents: new Map(
-      forecasters.map((f) => [f.name, f.p === null ? -f.bond : f.bond * (score(f.p) - avg)]),
-    ),
-    judge: judge.bond * (score(finalDecision) - avg),
-  };
-}
+export const projected = (outcome: 0 | 1) => projectedIn(current, outcome);
 
 export const judgeCap = 15 * judge.record;
-export const totalBond = forecasters.reduce((sum, f) => sum + f.bond, 0);
+export const totalBond = current.forecasters.reduce((sum, f) => sum + f.bond, 0);
 
 /** The live round in one object; null means "not known yet in this phase". */
-export function liveRound(phase: Phase) {
-  const revealed = revealedAt(phase);
-  return {
-    revealed,
-    sealedCount: phase === "Seal" ? forecasters.length : forecasters.length - revealed.length,
-    crowd: phase === "Seal" ? null : crowdOf(revealed),
-    crowdFinal: after(phase, "Judge"),
-    correction: after(phase, "Decide") ? judge.correction : null,
-    decision: after(phase, "Decide") ? finalDecision : null,
-    entry: after(phase, "Decide") ? round.entryPrice : null,
-    exit: phase === "Settle" ? round.exitPrice : null,
-    settled: phase === "Settle",
-  };
-}
+export const liveRound = (phase: Phase) => stateAt(current, phase);
 
 /** Chainlink's price at a moment, interpolated between the 15-second points. */
-export function priceAt(t: number) {
-  const i = Math.max(0, Math.min(prices.length - 1, Math.floor((t - prices[0]!.t) / 0.25)));
-  const a = prices[i]!;
-  const b = prices[Math.min(prices.length - 1, i + 1)]!;
-  if (b.t === a.t) return a.price;
-  return a.price + ((b.price - a.price) * (t - a.t)) / (b.t - a.t);
-}
+export const priceAt = (t: number) => priceIn(current, t);
 
-export const priceMin = Math.min(...prices.map((p) => p.price));
-export const priceMax = Math.max(...prices.map((p) => p.price));
-
-function seedOf(name: string) {
-  let h = 2166136261;
-  for (const c of name) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
-  return h >>> 0;
-}
-
-/** When an agent sealed (during Seal) and revealed (during Reveal), in minutes from opening. */
-export const sealedAt = (name: string) => 0.1 + (seedOf(name) % 200) / 100;
-export const revealTime = (name: string) => 4.05 + (seedOf(name + "r") % 160) / 100;
-
-/** A short, stable stand-in for the hash an agent sealed. */
-export function hashOf(name: string) {
-  const h = seedOf(name);
-  const tail = Math.imul(h ^ 0x9e3779b9, 2654435761) >>> 0;
-  return `0x${(h >>> 0).toString(16).padStart(8, "0").slice(0, 4)}…${tail.toString(16).padStart(8, "0").slice(-4)}`;
-}
+export const priceMin = priceRangeOf(current).min;
+export const priceMax = priceRangeOf(current).max;
 
 export function phaseEnd(phase: Phase) {
   if (phase === "Seal") return phaseStart.Reveal;
@@ -162,17 +94,19 @@ export function useWidth<T extends HTMLElement>() {
   return [ref, width] as const;
 }
 
-/** A link to the round's record on Hedera Consensus Service. */
+/** A link to a record on Hedera Consensus Service; the round's topic unless `href` names one. */
 export function HcsLink({
   children = "HCS record",
+  href = judge.hcs,
   className,
 }: {
   children?: ReactNode;
+  href?: string;
   className?: string;
 }) {
   return (
     <a
-      href={judge.hcs}
+      href={href}
       target="_blank"
       rel="noreferrer"
       className={cn(

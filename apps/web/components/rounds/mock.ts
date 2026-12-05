@@ -105,23 +105,6 @@ export const trade = { side: "Bought", hbar: 12.4 };
 
 export const outcome = round.exitPrice > round.entryPrice ? 1 : 0;
 
-export function scoreOf(p: number) {
-  return 1 - (p - outcome) ** 2;
-}
-
-/** Scores and payouts once the round settles; an agent that didn't reveal loses its bond. */
-export function settled() {
-  const revealed = revealedAt("Judge");
-  const avg = revealed.reduce((sum, f) => sum + scoreOf(f.p!), 0) / revealed.length;
-  return forecasters.map((f) => {
-    if (f.p === null) return { ...f, score: null, change: -f.bond };
-    const score = scoreOf(f.p);
-    return { ...f, score, change: f.bond * (score - avg) };
-  });
-}
-export const averageScore =
-  revealedAt("Judge").reduce((sum, f) => sum + scoreOf(f.p!), 0) / revealedAt("Judge").length;
-
 function raw(t: number) {
   return (
     0.2838 +

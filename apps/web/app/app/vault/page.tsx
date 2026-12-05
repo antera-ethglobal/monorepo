@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
+import { PageHeader } from "@/components/page-header";
 
 export const metadata: Metadata = { title: "Vault · Antera" };
 
 // Content still to be designed.
 export default function VaultPage() {
-  return <h1 className="type-title-2">Vault</h1>;
+  return <PageHeader title="Vault" />;
 }

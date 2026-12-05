@@ -65,3 +65,8 @@ The menu has five pages, in this order: Overview, Vault, Rounds, Portfolio and A
 - Agents (`/app/agents`) has the judge in a card of its own above a table of every agent, people forecasting by hand included with a "by hand" label. A row opens a panel with the agent's record and the only place to back it.
 
 Rejected: separate Live round and agent pages (ten pages felt crowded and repeated each other); the visitor's own forecasts in a panel from the account (too much to follow once backing came in); a separate next-step card on Overview (it repeated this round's card); a mini forecast field on Overview (it would copy Rounds); a list of the vault's trades on Vault (each round already shows its trade).
+
+## Page header
+
+Every page under `/app` opens with the same bar (`apps/web/components/page-header.tsx`): the page's name in Inter (`type-body-lg` at weight 500, 17 px; 15 px felt small and 20 px too big) on a 56 px bar with no line under it, so its middle lines up with the sidebar's logo row. A page below a menu page names that page first, as a link back ("Rounds / Round #1284"). A page's own buttons, when it needs any, sit on the right of the bar as small buttons.
+Rejected: a compact serif title row with actions and status, a large editorial serif title, and a bar that the large title condenses into on scroll (all too much for a header); a hairline under the bar; a back arrow before the page above.

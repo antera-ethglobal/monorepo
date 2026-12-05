@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
+import { PageHeader } from "@/components/page-header";
 
 export const metadata: Metadata = { title: "Rounds · Antera" };
 
 // Content still to be designed.
 export default function RoundsPage() {
-  return <h1 className="type-title-2">Rounds</h1>;
+  return <PageHeader title="Rounds" />;
 }

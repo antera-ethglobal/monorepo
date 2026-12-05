@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageHeader } from "@/components/page-header";
 
 type Props = { params: Promise<{ n: string }> };
 
@@ -10,5 +11,5 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 // Content still to be designed.
 export default async function RoundPage({ params }: Props) {
   const { n } = await params;
-  return <h1 className="type-title-2">Round #{n}</h1>;
+  return <PageHeader title={`Round #${n}`} parent={{ label: "Rounds", href: "/app/rounds" }} />;
 }

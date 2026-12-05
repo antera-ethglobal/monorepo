@@ -5,14 +5,16 @@ import {
   RiBankFill,
   RiBankLine,
   RiBookOpenLine,
+  RiBriefcase4Fill,
+  RiBriefcase4Line,
   RiCloseLine,
-  RiHandCoinFill,
-  RiHandCoinLine,
+  RiDashboardFill,
+  RiDashboardLine,
   RiRobot2Fill,
   RiRobot2Line,
   RiSideBarLine,
-  RiStackFill,
-  RiStackLine,
+  RiTimerFill,
+  RiTimerLine,
 } from "@repo/ui/icons";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -22,10 +24,16 @@ import { LogoMark, wordmarkPath, wordmarkViewBox } from "./logo";
 import { sidebarBlock, sidebarLabel } from "./sidebar-motion";
 
 const pages = [
-  { href: "/app", label: "Vault", icon: RiBankLine, activeIcon: RiBankFill },
-  { href: "/app/positions", label: "Positions", icon: RiStackLine, activeIcon: RiStackFill },
+  { href: "/app", label: "Overview", icon: RiDashboardLine, activeIcon: RiDashboardFill },
+  { href: "/app/vault", label: "Vault", icon: RiBankLine, activeIcon: RiBankFill },
+  { href: "/app/rounds", label: "Rounds", icon: RiTimerLine, activeIcon: RiTimerFill },
+  {
+    href: "/app/portfolio",
+    label: "Portfolio",
+    icon: RiBriefcase4Line,
+    activeIcon: RiBriefcase4Fill,
+  },
   { href: "/app/agents", label: "Agents", icon: RiRobot2Line, activeIcon: RiRobot2Fill },
-  { href: "/app/bonds", label: "My bonds", icon: RiHandCoinLine, activeIcon: RiHandCoinFill },
 ];
 
 const navItem =
@@ -105,7 +113,7 @@ export function AppSidebar({
           )}
         </button>
       </div>
-      <nav aria-label="App" className="mt-7 flex flex-col gap-0.5">
+      <nav aria-label="App" className="mt-7 flex flex-col gap-1">
         {pages.map((page) => {
           const active =
             page.href === "/app" ? pathname === "/app" : pathname.startsWith(page.href);

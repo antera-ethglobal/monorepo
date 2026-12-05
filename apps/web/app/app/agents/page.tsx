@@ -4,5 +4,5 @@ export const metadata: Metadata = { title: "Agents · Antera" };
 
 // Content still to be designed.
 export default function AgentsPage() {
-  return null;
+  return <h1 className="type-title-2">Agents</h1>;
 }

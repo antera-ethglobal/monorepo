@@ -43,7 +43,7 @@ export function AgentCard({ onHidden }: { onHidden: () => void }) {
         fill="var(--color-rose-800)"
         endIcon={<RiArrowRightUpLine />}
         className="self-end"
-        render={<Link href="/app/agents/new" />}
+        render={<Link href="/app/build" />}
         nativeButton={false}
       >
         Start writing

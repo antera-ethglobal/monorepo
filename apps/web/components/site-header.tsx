@@ -21,7 +21,7 @@ export function SiteHeader() {
           <a
             key={link.href}
             href={link.href}
-            className="rounded-full px-3 py-1.5 opacity-75 transition-[opacity,background-color] hover:bg-current/5 hover:opacity-100"
+            className="rounded-full px-3 py-1.5 opacity-75 transition-[opacity,background-color] duration-150 ease-out hover:bg-current/5 hover:opacity-100 hover:duration-0"
           >
             {link.label}
           </a>

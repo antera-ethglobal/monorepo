@@ -70,7 +70,7 @@ const alt =
 export function HowItWorks() {
   const { ref, jump } = useRound<HTMLDivElement>();
   return (
-    <section id="how-it-works" className="mx-auto w-full max-w-6xl scroll-mt-8 px-6 pt-24 md:pt-36">
+    <section id="how-it-works" className="mx-auto w-full max-w-6xl scroll-mt-8 px-6 pt-20 md:pt-28">
       <style href="how-it-works" precedence="medium">
         {css}
       </style>

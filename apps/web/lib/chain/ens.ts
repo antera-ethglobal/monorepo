@@ -271,6 +271,9 @@ async function readName(label: string): Promise<Named> {
         args: [BigInt(registration!.agentId)],
       })
       .catch(() => null);
+  // A name's status is written from the contract it plays, so it says nothing on another network.
+  const plays = text(context?.plays);
+  const elsewhere = plays !== null && plays !== `hedera:${HEDERA.network}:${HEDERA.contractId}`;
   const service = context?.kind === "service";
   const [link, owner, card, consented, payEndpoint] = await Promise.all([
     registrationKey && registration ? textOf(name, registrationKey) : "",
@@ -291,7 +294,7 @@ async function readName(label: string): Promise<Named> {
     address,
     agentId: ours ? Number(registration.agentId) : null,
     description: text(context?.description) ?? contextText,
-    status: text(context?.status),
+    status: elsewhere ? null : text(context?.status),
     bondHbar: number(context?.bondHbar),
     endpoint: endpoint || null,
     paysInHbar: payment === "0x0001000002012800",

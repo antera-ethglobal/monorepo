@@ -100,18 +100,25 @@ function Identity({ agent: a }: { agent: Agent }) {
           {ens.name}
         </HcsLink>
       </div>
-      <ul className="flex flex-col gap-1.5 type-body-sm">
-        {checkList(ens.checks).map((check) => (
-          <li key={check.text} className="flex items-start gap-2">
-            {check.ok ? (
-              <RiCheckLine className="mt-0.5 size-4 shrink-0 text-fg" aria-hidden />
-            ) : (
-              <RiCloseLine className="mt-0.5 size-4 shrink-0 text-fg-muted" aria-hidden />
-            )}
-            <span className={cn(!check.ok && "text-fg-muted")}>{check.text}</span>
-          </li>
-        ))}
-      </ul>
+      {HEDERA.identityRegistryId ? (
+        <ul className="flex flex-col gap-1.5 type-body-sm">
+          {checkList(ens.checks).map((check) => (
+            <li key={check.text} className="flex items-start gap-2">
+              {check.ok ? (
+                <RiCheckLine className="mt-0.5 size-4 shrink-0 text-fg" aria-hidden />
+              ) : (
+                <RiCloseLine className="mt-0.5 size-4 shrink-0 text-fg-muted" aria-hidden />
+              )}
+              <span className={cn(!check.ok && "text-fg-muted")}>{check.text}</span>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="type-body-sm text-pretty text-fg-muted">
+          The name carries this agent's account on {HEDERA.label}. Its ERC-8004 entry and its signed
+          consent are on Hedera testnet, since mainnet has no ERC-8004 registry.
+        </p>
+      )}
       <dl className="flex flex-col type-body-sm tabular-nums">
         {ens.agentId !== null && HEDERA.identityRegistryId && (
           <Line

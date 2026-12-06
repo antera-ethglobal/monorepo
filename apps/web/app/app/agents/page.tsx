@@ -4,11 +4,15 @@ import { PageHeader } from "@/components/page-header";
 
 export const metadata: Metadata = { title: "Agents · Antera" };
 
-export default function AgentsPage() {
+type Props = { searchParams: Promise<{ agent?: string }> };
+
+// `agent` in the URL opens that agent's sheet on load, for links from other pages.
+export default async function AgentsPage({ searchParams }: Props) {
+  const params = await searchParams;
   return (
     <>
       <PageHeader title="Agents" />
-      <AgentsView />
+      <AgentsView initialAgent={params.agent} />
     </>
   );
 }

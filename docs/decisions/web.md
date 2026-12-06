@@ -119,6 +119,17 @@ Rejected: a compact serif title row with actions and status, a large editorial s
 - Green and red only mark money gained or lost. The page runs on the Rounds mock, so the target, the trade and each round's result match `/app/rounds` and `/app/rounds/[n]`; in development the Rounds phase bar steps through the phases.
   Rejected, from four variants: one large value-against-holding chart leading, a per-round ledger with the share and actions in a pinned rail, and one time axis where hovering a round drives every number.
 
+## Portfolio page
+
+`/app/portfolio` (`apps/web/components/portfolio/`) leads with one drawing: the visitor's value over time, stacked by where it sits.
+
+- On top, "Your money in Antera" in the Vault page's style: the total in HBAR with its dollar value, and the gain or loss over the chosen range ("if round N ended now" while the live round is projected). "All activity" sits beside the title.
+- Under it, a stacked area per source (vault share in pink, backings in grey, forecast bonds in maroon) with a 2 px gap between bands and the total as a line on top, for Today (a point per round), 7 days and All (a point a day). A pointer or the arrow keys read one point.
+- In Reveal, a quiet line reveals a sealed forecast in place, the only thing changed on this page. Three rows, one per source, double as the legend and link to where each is changed; a backing links to that agent's sheet at `/app/agents?agent=<name>`, which shows the visitor's part of the bond.
+- "All activity" opens a `Sheet` with everything the visitor did and made or lost, grouped by day and filtered by kind. A visitor with nothing yet sees an empty chart that says what will show there (`?empty=1` until accounts exist).
+- Green and red only mark money gained or lost. The page runs on the Rounds, Agents and Vault mocks, so the share matches `/app/vault` and each backing's result is its part of that agent's bond change at `/app/rounds/[n]`.
+  Rejected, from four variants: one total and a chronological history, a ledger per kind (vault, backings, forecasts), and the live round's stake leading with tabs below.
+
 ## Docs
 
 The docs at `/docs` explain the product to depositors and backers in thirteen pages: Overview and Antera 101; The round, Forecasts, The crowd and The judge; The vault, Bonds and payouts, and Profit and first loss; Parameters, Network and records, Glossary and Risks. They are written from these decisions and the glossary, and say nothing those don't. Pages for developers (writing an agent) wait for the contract, and open questions get no page.

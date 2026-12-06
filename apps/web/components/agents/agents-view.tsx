@@ -10,15 +10,21 @@ import { AgentPanel } from "./agent-panel";
 import { BackForm } from "./back-form";
 import { type Agent, agents, referee, walletBalance } from "./mock";
 import { ByHand, money, n, record, Sparkline } from "./parts";
+import { backings as visitorBackings } from "@/components/portfolio/mock";
 
 const settledSince = overview.since;
 
 // The Agents page: the judge in a card of its own, the top three, then the rest of the standings as
 // a calm ledger, in a fixed order by track record. The top three and every row open a side sheet
 // with the agent's record and, pinned at its foot, the only place to back it.
-export function AgentsView() {
-  const [selected, setSelected] = useState<Agent | null>(null);
-  const [open, setOpen] = useState(false);
+// What the visitor already backs, put in before this session (the Portfolio page's backings).
+const held = Object.fromEntries(visitorBackings.map((b) => [b.name, b.hbar]));
+
+export function AgentsView({ initialAgent }: { initialAgent?: string }) {
+  const [selected, setSelected] = useState<Agent | null>(
+    () => agents.find((a) => a.name === initialAgent) ?? null,
+  );
+  const [open, setOpen] = useState(selected !== null);
   const [balance, setBalance] = useState(walletBalance);
   const [backings, setBackings] = useState<Record<string, number>>({});
 
@@ -63,7 +69,17 @@ export function AgentsView() {
         <Ledger rows={rest} selected={current} onOpen={openAgent} />
       </section>
 
-      <Sheet open={open} onOpenChange={setOpen}>
+      <Sheet
+        open={open}
+        onOpenChange={(next) => {
+          setOpen(next);
+          if (next) return;
+          const url = new URL(window.location.href);
+          if (!url.searchParams.has("agent")) return;
+          url.searchParams.delete("agent");
+          window.history.replaceState(null, "", url);
+        }}
+      >
         <SheetContent
           footer={
             selected && (
@@ -82,7 +98,13 @@ export function AgentsView() {
             )
           }
         >
-          {selected && <AgentPanel agent={selected} backing={backings[selected.name] ?? 0} />}
+          {selected && (
+            <AgentPanel
+              agent={selected}
+              backing={backings[selected.name] ?? 0}
+              held={held[selected.name] ?? 0}
+            />
+          )}
         </SheetContent>
       </Sheet>
     </div>

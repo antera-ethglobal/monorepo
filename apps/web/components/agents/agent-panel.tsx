@@ -12,7 +12,15 @@ import { ByHand, money, n, record, Sparkline } from "./parts";
 
 // What the side sheet holds for one agent: who it is, four figures, the bond split and the last ten
 // rounds. The backing form sits in the sheet's pinned footer.
-export function AgentPanel({ agent: a, backing }: { agent: Agent; backing: number }) {
+export function AgentPanel({
+  agent: a,
+  backing,
+  held,
+}: {
+  agent: Agent;
+  backing: number;
+  held: number;
+}) {
   const figures: [ReactNode, ReactNode][] = [
     [
       "Track record",
@@ -69,14 +77,14 @@ export function AgentPanel({ agent: a, backing }: { agent: Agent; backing: numbe
           ))}
         </dl>
 
-        <BondSplit agent={a} backing={backing} />
+        <BondSplit agent={a} backing={backing} held={held} />
         <RecentRounds agent={a} />
       </SheetBody>
     </>
   );
 }
 
-function BondSplit({ agent: a, backing }: { agent: Agent; backing: number }) {
+function BondSplit({ agent: a, backing, held }: { agent: Agent; backing: number; held: number }) {
   return (
     <section aria-label="Bond" className="flex flex-col gap-2.5">
       <div className="flex items-baseline justify-between gap-3">
@@ -102,6 +110,13 @@ function BondSplit({ agent: a, backing }: { agent: Agent; backing: number }) {
           value={a.backed === 0 ? "None yet" : `${hbar(a.backed)} HBAR`}
           dot="bg-neutral-300"
         />
+        {held > 0 && (
+          <Line
+            label="Of which yours"
+            value={`${hbar(held)} HBAR`}
+            dot="bg-surface inset-ring inset-ring-neutral-500"
+          />
+        )}
         {backing > 0 && (
           <Line
             label={`Yours, from round ${n(nextRound)}`}

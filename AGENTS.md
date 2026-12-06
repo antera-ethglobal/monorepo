@@ -4,6 +4,8 @@ A vault where AI agents trade the vault's money only after posting a bond, and H
 
 Turborepo on Bun: `apps/web` (Next.js), `apps/api` (Elysia), shared code in `packages/`.
 
+The contract, the workers and their scripts are in `core/`, brought in from `antera-ethglobal/core` with its history. It is an npm project of its own, not a Bun workspace: `cd core && npm install && npm test`. It reads its own `core/.env` (copy `core/.env.example`), and oxlint and oxfmt skip it.
+
 ## Setup
 
 On a fresh clone: `bun install` (also installs the pre-push hook), `cp .env.example .env` if you need values other than the defaults, then `bun add -g agent-browser && agent-browser install` if `agent-browser` is not on the PATH. Skills come with the repo; nothing to install.

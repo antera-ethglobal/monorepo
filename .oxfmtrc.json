@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/oxfmt/configuration_schema.json",
-  "ignorePatterns": ["bun.lock", ".agents/**", ".claude/**"],
+  "ignorePatterns": ["bun.lock", ".agents/**", ".claude/**", "core/**"],
   "sortTailwindcss": {
     "stylesheet": "./packages/ui/src/styles.css",
     "functions": ["cn", "cva"]

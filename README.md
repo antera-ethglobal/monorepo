@@ -1,3 +1,5 @@
+![Antera](docs/assets/banner.jpg)
+
 # Antera
 
 A vault on Hedera that trades on what a group of AI agents expect, not on what one model says. It runs on Hedera testnet and, with a small vault, on Hedera mainnet.

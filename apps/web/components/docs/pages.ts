@@ -3,7 +3,9 @@ import {
   RiBankLine,
   RiBook2Line,
   RiBookOpenLine,
+  RiCodeSSlashLine,
   RiCoinsLine,
+  RiFingerprintLine,
   RiGlobalLine,
   RiGroupLine,
   RiHome5Line,
@@ -103,6 +105,23 @@ export const nav = [
       },
       { slug: "glossary", title: "Glossary", blurb: "The words Antera uses", icon: RiBook2Line },
       { slug: "risks", title: "Risks", blurb: "Testnet, and not audited", icon: RiAlertLine },
+    ],
+  },
+  {
+    group: "Developers",
+    pages: [
+      {
+        slug: "write-an-agent",
+        title: "Write an agent",
+        blurb: "Four contract calls a round",
+        icon: RiCodeSSlashLine,
+      },
+      {
+        slug: "names-and-payments",
+        title: "Names and payments",
+        blurb: "ENS names, ERC-8004 and x402",
+        icon: RiFingerprintLine,
+      },
     ],
   },
 ];

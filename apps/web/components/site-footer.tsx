@@ -1,5 +1,6 @@
 import { RiArrowRightUpLine } from "@repo/ui/icons";
 import type { ReactNode } from "react";
+import { explorer, HEDERA } from "@/lib/chain/deployment";
 import { LogoMark, wordmarkPath, wordmarkViewBox } from "./logo";
 
 const explore = [
@@ -9,11 +10,10 @@ const explore = [
   { href: "/docs", label: "Docs" },
 ];
 
-// HashScan points at testnet until the contracts are deployed and have addresses.
 const network = [
   { href: "https://github.com/antera-ethglobal/monorepo", label: "GitHub" },
   { href: "https://hedera.com", label: "Hedera" },
-  { href: "https://hashscan.io/testnet", label: "Contracts on HashScan" },
+  { href: explorer("contract", HEDERA.contractId), label: "Contract on HashScan" },
 ];
 
 // Maroon slab: mark and closing line beside the links, a divider, the fine print, then the

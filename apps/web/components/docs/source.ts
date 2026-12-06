@@ -22,6 +22,17 @@ export function headingsOf(source: string): DocsHeading[] {
   return headings;
 }
 
+/**
+ * The site's public address for a request. Behind a reverse proxy the request's own URL names the
+ * local server, so the host and protocol come from the headers the proxy passes on.
+ */
+export function originOf(request: Request) {
+  const url = new URL(request.url);
+  const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host") ?? url.host;
+  const protocol = request.headers.get("x-forwarded-proto") ?? url.protocol.slice(0, -1);
+  return `${protocol}://${host}`;
+}
+
 /** The page as plain Markdown: the page's own components become text, links become absolute. */
 export function toMarkdown(page: DocsPage, source: string, origin = "") {
   const body = source

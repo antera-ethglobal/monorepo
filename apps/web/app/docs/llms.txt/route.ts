@@ -1,8 +1,9 @@
 import { nav } from "../../../components/docs/pages";
+import { originOf } from "../../../components/docs/source";
 
 // The list of docs pages for LLMs, each linking to its Markdown version.
 export function GET(request: Request) {
-  const { origin } = new URL(request.url);
+  const origin = originOf(request);
   const groups = nav.map(
     (group) =>
       `## ${group.group}\n\n${group.pages

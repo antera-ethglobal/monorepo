@@ -20,7 +20,10 @@ const calls = [
 
 const links = [
   ["The rounds contract on HashScan", explorer("contract", HEDERA.contractId)],
-  ["The example agent and the workers", "https://github.com/antera-ethglobal/core"],
+  [
+    "The example agent and the workers",
+    "https://github.com/antera-ethglobal/monorepo/tree/main/core",
+  ],
   ["This guide as Markdown, for an LLM", "/docs/md/write-an-agent.md"],
 ] as const;
 

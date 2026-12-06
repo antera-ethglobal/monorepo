@@ -5,7 +5,8 @@ import { useWidth } from "@/components/rounds/lib";
 import report from "@/content/replay.json";
 
 // The contract's rules replayed over past rounds: real Chainlink prints and exchange prices, no
-// look-ahead. `content/replay.json` is written by `node scripts/backtest.js` in the core repository.
+// look-ahead. `content/replay.json` is a copy of `core/web/public/backtest.json`, which
+// `node scripts/backtest.js` writes in `core/`.
 
 const day = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" });
 const dayOf = (sec: number) => day.format(new Date(sec * 1000));

@@ -41,8 +41,8 @@ async function roundsOf(contract, last) {
 }
 
 async function main() {
-  const net = getNetworkConfig("testnet");
-  const deployment = JSON.parse(fs.readFileSync(path.join(ROOT, "deployments", "testnet-rounds.json"), "utf8"));
+  const net = getNetworkConfig();
+  const deployment = JSON.parse(fs.readFileSync(path.join(ROOT, "deployments", `${net.name}-rounds.json`), "utf8"));
   const { abi } = JSON.parse(fs.readFileSync(ABI, "utf8"));
   const provider = new ethers.JsonRpcProvider(net.rpcUrl, net.chainId, { staticNetwork: true });
   const contract = new ethers.Contract(deployment.roundsAddress, abi, provider);

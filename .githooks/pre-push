@@ -1,3 +1,3 @@
 #!/bin/sh
-# main has no pull requests in front of it, and no CI behind it, so this hook is the only gate.
+# CI runs only the core tests (.github/workflows/core-test.yml), so this hook is still the gate for the rest.
 exec bun run check

@@ -1,5 +1,12 @@
 {
   "skills": {
+    "Hedera Hackathon Submission Validator": {
+      "commit": "8b1fccd8ccbbe73e928037b76028caf79900b12e",
+      "computedHash": "31a8c7204561bdec9240c96c9333fc9c405f340f82c848a17bba30258fe76b8a",
+      "skillPath": "plugins/hackathon-helper/skills/validate-submission/SKILL.md",
+      "source": "hedera-dev/hedera-skills",
+      "sourceType": "github"
+    },
     "agent-browser": {
       "commit": "6b86f23e8e453a7a4cc1a773824f32f628812881",
       "computedHash": "a0dfac7503f69bcf529b2660fc79964064c4f179eb65695904ddc45fc0d99d20",

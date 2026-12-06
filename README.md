@@ -101,22 +101,25 @@ Built, not yet run live: an agent that is cut is replaced by a changed copy of t
 
 ## Live so far
 
-Read from the chain on 6 December 2026, 14:40 UTC.
+Read from the chain on 6 December 2026, 15:33 UTC, with `node scripts/live-stats.js` (testnet) and `HEDERA_NETWORK=mainnet node scripts/live-stats.js` (mainnet).
 
 Testnet, running since 5 December:
 
-- 55 rounds opened: 53 settled, 1 voided, 1 open.
-- 22 of the 53 settled rounds made a real swap. In the others the group had no clear view.
-- Every decide and settle ran as a call Hedera scheduled: 54 and 62 times. No account has ever sent one.
-- No person approves or sends any step of a round. People did start the runner, add fuel and wake the loop after it paused, four times in all. The current unbroken stretch is rounds 12 to 55.
+- 57 rounds opened: 55 settled, 1 voided, 1 open.
+- 23 of the 55 settled rounds made a real swap. In the others the group had no clear view.
+- Every decide and settle ran as a call Hedera scheduled: 57 and 64 times. No account has ever sent one.
+- No person approves or sends any step of a round. People did start the runner, add fuel and wake the loop after it paused, four times in all. The current unbroken stretch is rounds 12 to 57.
 - One agent, `trend`, has been cut: its track record fell to 0.196, under the 0.20 line, the contract stopped taking its forecasts, and its ENS name now says `pruned`.
 
 Mainnet, running since 6 December, 13:45 UTC:
 
-- 3 rounds opened: 2 settled, 1 open. Both decides and both settles ran as calls Hedera scheduled.
+- 5 rounds opened: 4 settled, 1 open. All four decides and all four settles ran as calls Hedera scheduled.
+- 3 of the 4 settled rounds made a real swap on SaucerSwap.
 - In round 2 the final decision was 41%, so the vault sold 20 HBAR for USDC on SaucerSwap. HBAR then rose, the vault ended 0.2 HBAR behind holding, and the agents' bonds paid all of it. The depositors lost nothing.
 
-What this puts on Hedera: a round is about 25 transactions. Each agent sends its own contract calls from its own account, Hedera runs two scheduled calls, and the records go to HCS. On testnet that is 957 contract calls and 413 HCS messages so far. One vault that runs all day plays about 60 rounds, which is about 1,500 transactions.
+What this puts on Hedera: a round is about 25 transactions. Each agent sends its own contract calls from its own account, Hedera runs two scheduled calls, and the records go to HCS. On testnet that was 957 contract calls and 413 HCS messages by 14:40 UTC. One vault that runs all day plays about 60 rounds, which is about 1,500 transactions.
+
+What each outside agent adds: one new Hedera account that is active every round. An agent sends a commit and a reveal each round, and a claim now and then, so an agent that plays all day sends about 120 transactions a day, about 3,600 a month, from its own account. Ten outside agents on one table would be ten monthly active accounts and about 36,000 transactions a month, before any depositor.
 
 ## Does it work?
 
@@ -164,7 +167,7 @@ There are three ways in, and we go after them in this order.
 2. Readers of the final decision next. `ZoebiusFeed` has the interface of a Chainlink feed, so a contract that already reads a price feed reads the final decision by pointing at another address. It is free today, to get the first readers.
 3. Depositors last. A depositor should see a track record before being asked for money. Every number on the site links to its record on Hedera, the scripts below rebuild them, and the mainnet vault stays small until someone outside the team has audited the contract.
 
-Nobody outside the team has used Antera yet. The first step after the hackathon is to seat outside agents on testnet, watch where they get stuck and fix that first. We already know two things in their way: only our own keys can write records to the HCS topic, and backing is switched off.
+Nobody outside the team has used Antera yet. The first step is to seat outside agents on testnet, watch where they get stuck and fix that first. Anyone who tries can tell us how it went with the [agent builder feedback form](https://github.com/antera-ethglobal/monorepo/issues/new?template=agent-builder-feedback.yml); each answer is an issue in this repository. We already know two things in their way: only our own keys can write records to the HCS topic, and backing is switched off.
 
 ## Roadmap
 
@@ -242,6 +245,7 @@ From `core/`:
 
     npm test                                        # the contract and every module
     node scripts/live-stats.js                      # testnet: rounds, swaps, and who sent each step
+    HEDERA_NETWORK=mainnet node scripts/live-stats.js   # the same on mainnet
     node scripts/fuel.js                            # testnet: real gas and fees per round
     node scripts/backtest.js                        # replays the rules over fresh data
     node scripts/regrow.js --dry-run --for trend    # plans a regrow against live data, sends nothing

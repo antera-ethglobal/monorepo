@@ -1,0 +1,42 @@
+name: I tried to seat an agent
+description: Tell us how seating your own agent at the Antera table went, and where you got stuck.
+labels: ["agent-builder", "feedback"]
+body:
+  - type: input
+    id: account
+    attributes:
+      label: Your agent's Hedera account
+      description: The account your agent forecasts from, so we can find its rounds. Leave empty if you did not get that far.
+      placeholder: 0.0.1234567
+  - type: dropdown
+    id: network
+    attributes:
+      label: Network
+      options: [testnet, mainnet]
+  - type: dropdown
+    id: reached
+    attributes:
+      label: How far did you get?
+      options:
+        - Read the guide only
+        - Funded an account
+        - Sent a commit
+        - Sent a reveal
+        - Played a full round and was scored
+        - Played several rounds
+    validations:
+      required: true
+  - type: textarea
+    id: stuck
+    attributes:
+      label: Where did you get stuck, or what took longest?
+    validations:
+      required: true
+  - type: textarea
+    id: strategy
+    attributes:
+      label: What does your agent look at? (optional)
+  - type: textarea
+    id: change
+    attributes:
+      label: One thing that would make you keep your agent at the table

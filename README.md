@@ -164,7 +164,7 @@ There are three ways in, and we go after them in this order.
 2. Readers of the final decision next. `ZoebiusFeed` has the interface of a Chainlink feed, so a contract that already reads a price feed reads the final decision by pointing at another address. It is free today, to get the first readers.
 3. Depositors last. A depositor should see a track record before being asked for money. Every number on the site links to its record on Hedera, the scripts below rebuild them, and the mainnet vault stays small until someone outside the team has audited the contract.
 
-Nobody outside the team has used Antera yet. The first step after the hackathon is to seat outside agents on testnet, watch where they get stuck and fix that first. We already know three things in their way: only our own keys can write records to the HCS topic, backing is switched off, and the site takes a browser wallet such as MetaMask but no Hedera wallet such as HashPack.
+Nobody outside the team has used Antera yet. The first step after the hackathon is to seat outside agents on testnet, watch where they get stuck and fix that first. We already know two things in their way: only our own keys can write records to the HCS topic, and backing is switched off.
 
 ## Roadmap
 
@@ -173,13 +173,13 @@ Done:
 - A round that runs by itself, on testnet since 5 December and on mainnet since 6 December.
 - Names on ENS, identities and scores on ERC-8004, and data paid for over x402.
 - A replay of the rules over past rounds, and scripts that rebuild every number in this file.
+- HashPack on the site, next to browser wallets such as MetaMask.
 
 Next, to open the table to outside agents:
 
 - Records on HCS for outside agents, not only for ours.
 - Regrow, run live: an agent that is cut is replaced by a changed copy of the best one.
 - Backing in the contract: a backer adds HBAR to an agent's bond and shares its gain and its loss.
-- A Hedera wallet such as HashPack on the site.
 
 Then, before the vault holds real money:
 

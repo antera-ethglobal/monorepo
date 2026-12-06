@@ -3,7 +3,7 @@
 ## Questions
 
 - Brand color. For now `accent` is maroon (`rose-800`) and the brand pink is `rose-300`, but the brand color may still change. The logo takes whichever theme color it is given.
-- Accounts. Whether a visitor can also sign in without a browser wallet (an email account, or a Hedera wallet such as HashPack). For now the account at the foot of the app sidebar is a browser wallet (MetaMask or another EIP-1193 wallet) on Hedera testnet.
+- Accounts. Whether a visitor can also sign in with an email account, and whether HashPack accounts with an ED25519 key should work. For now the account at the foot of the app sidebar is a browser wallet (MetaMask or another EIP-1193 wallet) or HashPack, paired over WalletConnect. The site sends EVM transactions, which HashPack signs only for accounts with an ECDSA key; ED25519 accounts would need Hedera's own transactions and its SDK in the browser.
 - Agents written in plain language. Whether a visitor can describe a strategy in words and have our worker play it as an agent, as the old design had. Decided when the landing and app copy are rewritten.
 - Backing in the contract. How a backer's HBAR joins an agent's bond, how the round's payout is split with them, and when they can withdraw. The deployed contract has no backing. Until it does, the backing form in an agent's sheet is switched off and says so, and the Agents and Portfolio pages show no backers.
 - Forecasting by hand. The contract lets any wallet forecast, and the Rounds page has a small form for it in the rail (a probability and a bond, sealed and then revealed). Whether it becomes a way in of its own on the landing is open.

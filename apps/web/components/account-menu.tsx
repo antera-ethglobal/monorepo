@@ -6,6 +6,7 @@ import {
   RiExpandUpDownLine,
   RiExternalLinkLine,
   RiFileCopyLine,
+  RiLogoutBoxRLine,
 } from "@repo/ui/icons";
 import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from "@repo/ui/menu";
 import { useState } from "react";
@@ -24,11 +25,11 @@ const avatar =
 // Fixed width, so the text is clipped rather than rewrapped while the sidebar animates.
 const label = cn("flex w-[150px] shrink-0 flex-col leading-tight", sidebarLabel);
 
-// The account at the foot of the sidebar: the visitor's browser wallet on the chosen Hedera network. Without
+// The account at the foot of the sidebar: the visitor's wallet on the chosen Hedera network. Without
 // one connected it is the button that connects it. Folded, only the avatar shows and the menu opens
 // to the right; the avatar never moves between the two states.
 export function AccountMenu({ folded }: { folded: boolean }) {
-  const { account, available, connect } = useWallet();
+  const { account, available, connect, disconnect } = useWallet();
   const { snapshot } = useLive();
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState("");
@@ -98,6 +99,11 @@ export function AccountMenu({ folded }: { folded: boolean }) {
         >
           View on HashScan
         </MenuItem>
+        {disconnect && (
+          <MenuItem icon={<RiLogoutBoxRLine />} onClick={() => void disconnect()}>
+            Disconnect
+          </MenuItem>
+        )}
       </MenuContent>
     </Menu>
   );

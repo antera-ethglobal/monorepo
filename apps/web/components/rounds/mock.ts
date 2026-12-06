@@ -141,7 +141,10 @@ export type PastRound = {
 export const pastRounds: PastRound[] = Array.from({ length: 10 }, (_, i) => {
   const n = round.n - 1 - i;
   const up = (n * 7) % 5 > 1;
-  const crowd = 0.4 + ((n * 13) % 35) / 100;
+  // The crowd leans the right way in about seven rounds out of ten, as over all rounds.
+  const right = (n * 3) % 10 < 7;
+  const lean = 0.04 + ((n * 13) % 25) / 100;
+  const crowd = right === up ? 0.5 + lean : 0.5 - lean;
   const decision = crowd + (((n * 11) % 13) - 6) / 100;
   const t = targetOf(decision);
   const move = (((n * 37) % 90) / 100 + 0.04) * (up ? 1 : -1);

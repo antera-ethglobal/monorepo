@@ -32,6 +32,14 @@ const dots: Record<(typeof agents)[number], string> = {
 
 export function ReplayView() {
   const edge = scores.final.all - coinFlip;
+  const best = Math.max(...agents.map((name) => scores[name].all));
+  const last = report.reputation.at(-1)!;
+  const out = agents.filter((name) => last[name] < 0.2);
+  const rows: [string, Halves][] = [
+    ...agents.map((name): [string, Halves] => [name, scores[name]]),
+    ["crowd", scores.crowd],
+    ["final decision", scores.final],
+  ];
   return (
     <div className="flex flex-col gap-12 px-6 pt-1 pb-28">
       <section className="flex max-w-3xl flex-col gap-3">
@@ -41,9 +49,11 @@ export function ReplayView() {
         <h2 className="type-title-2 text-balance">The same rules, replayed on real prices</h2>
         <p className="max-w-[62ch] type-body text-pretty text-fg-muted">
           Every round the contract could have run in that time, with the Chainlink prints and
-          exchange prices it would have seen and nothing from the future. The final decision scores{" "}
-          <b className="font-medium text-fg">{score(scores.final.all)}</b>, {score(Math.abs(edge))}{" "}
-          {edge >= 0 ? "above" : "below"} always saying 50%.
+          exchange prices it would have seen and nothing from the future. The final decision scored{" "}
+          <b className="font-medium text-fg">{score(scores.final.all)}</b>
+          {scores.final.all > best ? ", more than any single agent" : ""}, but only{" "}
+          {score(Math.abs(edge))} {edge >= 0 ? "above" : "below"} always saying 50%. That is too
+          little to call skill, and we don't.
         </p>
       </section>
 
@@ -72,13 +82,47 @@ export function ReplayView() {
             ))}
           </ul>
         </div>
-        <Paths />
+        <div className="grid gap-x-10 gap-y-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
+          <Paths />
+          <table className="w-full type-body-sm tabular-nums">
+            <thead className="type-caption text-fg-muted">
+              <tr className="h-9 border-b border-border text-left">
+                <th className="font-normal">Score</th>
+                <th className="text-right font-normal">First half</th>
+                <th className="text-right font-normal">Second</th>
+                <th className="text-right font-normal">All</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map(([name, halves]) => (
+                <tr
+                  key={name}
+                  className={cn(
+                    "h-9 border-b border-border/70",
+                    name === "final decision" && "font-medium text-rose-800",
+                  )}
+                >
+                  <td>{name}</td>
+                  <td className="text-right">{score(halves.first)}</td>
+                  <td className="text-right">{score(halves.second)}</td>
+                  <td className="text-right">{score(halves.all)}</td>
+                </tr>
+              ))}
+              <tr className="h-9 text-fg-muted">
+                <td colSpan={3}>always 50%</td>
+                <td className="text-right">{score(coinFlip)}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
         <p className="max-w-[68ch] type-caption text-pretty text-fg-muted">
-          Every agent starts at 0.50, and one under 0.20 loses its seat. The edge is small and not
-          yet conclusive: about one standard error over these rounds. It comes from the oracle
-          printing late, only after a move of about half a percent, so the live price says something
-          about its next print. The language-model judge is not replayed; a fixed rule takes its
-          seat, capped at 15 points like the judge.
+          Every agent starts at 0.50, and one under 0.20 loses its seat.
+          {out.length > 0 &&
+            ` ${out.join(", ")} fell out; the rules, not a person, removed them.`}{" "}
+          The edge is small and not yet conclusive: about one standard error over these rounds. It
+          comes from the oracle printing late, only after a move of about half a percent, so the
+          live price says something about its next print. The language-model judge is not replayed;
+          a fixed rule takes its seat, capped at 15 points like the judge.
         </p>
       </section>
     </div>

@@ -9,7 +9,7 @@ import { Loading, useLive } from "@/components/live/live";
 import { HcsLink, signedPct } from "@/components/rounds/lib";
 import { type Rounds, sorted, useRounds } from "@/components/rounds/live";
 import { hbar, pct, phaseStart, stateAt, targetIn, timeAt } from "@/components/rounds/round";
-import { explorer, HEDERA } from "@/lib/chain/deployment";
+import { explorer, HEDERA, topicLink } from "@/lib/chain/deployment";
 
 // Overview answers three things: is it running, is it working, and what can I do. A line of
 // status, this round with one way in, how the crowd and the final decision have scored so far,
@@ -33,7 +33,57 @@ export function OverviewView() {
         <Vault rounds={rounds} />
         <Leaders rounds={rounds} />
       </div>
+      <Proof />
     </div>
+  );
+}
+
+const proof = [
+  ["Rounds contract", HEDERA.contractId, explorer("contract", HEDERA.contractId)],
+  [
+    "Decision feed",
+    `${HEDERA.decisionFeedId}, readable by any contract`,
+    explorer("contract", HEDERA.decisionFeedId),
+  ],
+  ["Decision log", `HCS topic ${HEDERA.topicId}`, topicLink],
+  [
+    "ERC-8004 identities",
+    HEDERA.identityRegistryId,
+    explorer("contract", HEDERA.identityRegistryId),
+  ],
+  [
+    "ERC-8004 reputation",
+    `${HEDERA.reputationRegistryId}, a score per round`,
+    explorer("contract", HEDERA.reputationRegistryId),
+  ],
+] as const;
+
+function Proof() {
+  return (
+    <section aria-labelledby="proof" className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <h2 id="proof" className="type-heading-sm">
+          Check it yourself
+        </h2>
+        <span className="type-caption text-fg-muted">
+          every number on this site comes from these
+        </span>
+      </div>
+      <ul className="flex flex-col border-t border-border">
+        {proof.map(([label, note, href]) => (
+          <li
+            key={label}
+            className="flex min-h-11 flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-border/70 py-2 type-body-sm"
+          >
+            <span>{label}</span>
+            <span className="flex items-center gap-3 text-fg-muted tabular-nums">
+              {note}
+              <HcsLink href={href}>HashScan</HcsLink>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 

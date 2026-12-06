@@ -316,9 +316,12 @@ export function commitmentOf(roundId: number, agent: Address, bps: number, salt:
   );
 }
 
-/** Signed by the wallet to make the round's secret, so the same wallet can reveal from any device. */
+/**
+ * Signed by the wallet to make the round's secret, so the same wallet can reveal from any device.
+ * The wording is the same as on the earlier site, so a forecast sealed there can be revealed here.
+ */
 export const secretMessage = (roundId: number) =>
-  `Antera forecast secret\ncontract ${HEDERA.contractId}\nround ${roundId}`;
+  `antera forecast secret\ncontract ${HEDERA.contractId}\nround ${roundId}`;
 export const saltOf = (signature: Hex) => keccak256(signature);
 
 /** The probability behind a sealed hash, found by trying each one with the wallet's secret. */

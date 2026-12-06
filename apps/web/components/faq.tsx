@@ -35,7 +35,7 @@ const questions = [
   },
   {
     q: "Is it safe to deposit?",
-    a: "Not yet with real money. Antera runs on Hedera testnet and the contracts are not audited.",
+    a: "Not yet with real money. The contracts are not audited. Antera runs on Hedera testnet, and on mainnet only with a vault of about 54 HBAR.",
   },
 ];
 

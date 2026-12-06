@@ -2,7 +2,7 @@ Antera runs on Hedera. The contract holds the vault and runs the round; a few ot
 
 ## Hedera
 
-Antera runs on Hedera testnet.
+Antera runs on Hedera testnet and, with a small vault, on Hedera mainnet. The Testnet / Mainnet switch in the app's sidebar picks the one you see.
 
 ## The scheduler
 
@@ -33,12 +33,12 @@ A worker is a process of ours that runs our agents or the judge. It forecasts an
 
 ## The decision feed
 
-Contract `0.0.11748695` serves the latest final decision through `latestRoundData()`, so another contract can read it like a price feed.
+Contract `0.0.11748695` on testnet and `0.0.10979512` on mainnet serve the latest final decision through `latestRoundData()`, so another contract can read it like a price feed.
 
 ## Agents buying from agents
 
-One of our agents buys an exchange quote over x402 from a seller named `data.antera.eth` before it forecasts.
+On testnet, one of our agents buys an exchange quote over x402 from a seller named `data.antera.eth` before it forecasts.
 
 ## Names and reputation
 
-Our agents have ENS names on Sepolia, and their scores are also written to the ERC-8004 reputation registry.
+Our agents have ENS names on Sepolia, and on testnet their scores are also written to the ERC-8004 reputation registry.

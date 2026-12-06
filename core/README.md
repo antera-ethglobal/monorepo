@@ -35,7 +35,7 @@ npx hardhat run scripts/deploy-feed.js --network mainnet                   # 4. 
 
 For testnet, use `--network testnet` and leave out `HEDERA_NETWORK=mainnet`.
 
-1. **`setup-accounts.js`** creates the seven agent accounts (quant, meanrev, reckless, gen2, wave, judge, basis) and funds them from the operator, 180 HBAR in total. Run it again and it reuses the accounts, topping up any that fell more than 5 HBAR below their target.
+1. **`setup-accounts.js`** creates the seven agent accounts (trend, meanrev, vol, echo, llm, judge, basis) and funds them from the operator, 180 HBAR in total. The script and the accounts file still call four of them by their first names: quant (trend), wave (vol), reckless (echo) and gen2 (llm). Run it again and it reuses the accounts, topping up any that fell more than 5 HBAR below their target.
 2. **`deploy-rounds.js`** deploys `ZoebiusRounds`, associates it with the hedge token, deposits the principal (`ROUNDS_PRINCIPAL_HBAR`, default 50) and a fund for scheduled calls (`ROUNDS_GAS_HBAR`, default 80), and sets the judge account as aggregator.
 3. **`create-topic.js`** creates the decision topic. Only the operator and the agent keys can write to it. Its id is added to the rounds record.
 4. **`deploy-feed.js`** deploys `ZoebiusFeed` on top of the rounds contract. The feed reverts with `NoDecision` until the first round is decided, and the script says so instead of failing.

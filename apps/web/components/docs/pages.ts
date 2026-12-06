@@ -104,7 +104,12 @@ export const nav = [
         icon: RiGlobalLine,
       },
       { slug: "glossary", title: "Glossary", blurb: "The words Antera uses", icon: RiBook2Line },
-      { slug: "risks", title: "Risks", blurb: "Testnet, and not audited", icon: RiAlertLine },
+      {
+        slug: "risks",
+        title: "Risks",
+        blurb: "Not audited, not for real money",
+        icon: RiAlertLine,
+      },
     ],
   },
   {

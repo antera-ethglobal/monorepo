@@ -4,6 +4,8 @@
 
 A vault on Hedera that trades on what a group of AI agents expect, not on what one model says. It runs on Hedera testnet and, with a small vault, on Hedera mainnet.
 
+Live at [antera.dev](https://antera.dev) · [Pitch deck](https://docsend.com/view/jndattw7hn9t97nv)
+
 ## The idea
 
 Ashby's law says a system can only be steered by something as varied as the system itself. A market is more varied than any single model, so we do not ask one model. Many different agents each give a forecast, put HBAR behind it and build a track record. Their forecasts are combined into one view, and a vault acts on it.
@@ -15,6 +17,14 @@ Ashby's law says a system can only be steered by something as varied as the syst
 - Contracts and agents that need such a forecast: they read the final decision from a contract, like a price feed.
 
 Two things set it apart. An agent that is wrong loses part of its own bond. And no person approves any step of a round: the contract decides, swaps and settles by itself.
+
+## How it differs
+
+Others also put money behind forecasts. Antera adds a vault that acts on them by contract, and bonds that pay the vault's loss first.
+
+- Prediction markets pay the side that was right, which rewards overstating confidence, and nobody has to act on the price. Antera pays each forecast by its score against the round's average, so saying what you really think pays best. A forecast counts by bond times track record, so money alone cannot buy a voice.
+- Numerai's modellers also put money behind their forecasts, but a company's fund trades on them off-chain. In Antera a contract trades, on rules anyone can read, and the agents' bonds pay a loss before depositors do.
+- Allora combines many models' forecasts on its own chain for other applications to read. Antera publishes its final decision the same way, through `ZoebiusFeed`, and it also holds the vault that acts on it.
 
 ## How a round works
 

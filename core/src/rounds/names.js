@@ -5,6 +5,7 @@ const DEFAULT_RPC = "https://ethereum-sepolia-rpc.publicnode.com";
 const SEPOLIA_CHAIN_ID = 11155111;
 const HEDERA_TESTNET_CHAIN_ID = 296;
 const HEDERA_TESTNET_COIN_TYPE = 0x80000000 + HEDERA_TESTNET_CHAIN_ID;
+const HEDERA_MAINNET_COIN_TYPE = 0x80000000 + 295;
 const CONTEXT_KEY = "agent-context";
 const PAYMENT_KEY = "payment-preference";
 const WEB_ENDPOINT_KEY = "agent-endpoint[web]";
@@ -185,6 +186,17 @@ function createNames({ deployment, wallet }) {
     return { name, changed: true, ...(await mined("status", resolver.setText(dnsName(name), CONTEXT_KEY, next), STATUS_CONFIRMATIONS)) };
   }
 
+  async function setAddresses(entries, coinType, { dryRun = false } = {}) {
+    const missing = [];
+    for (const { label, address } of entries) {
+      const record = { type: "address", coinType, address };
+      if (!(await matches(`${label}${suffix}`, record))) missing.push({ name: `${label}${suffix}`, record });
+    }
+    const sent = [];
+    if (!dryRun && missing.length) sent.push(await mined("addresses", resolver.multicall(missing.map(({ name, record }) => setterFor(name, record)))));
+    return { missing: missing.map(({ name }) => name), sent };
+  }
+
   async function ensureAgent({ label, address, agentId, context, consent, endpoint }, { dryRun = false } = {}) {
     const name = `${label}${suffix}`;
     const create = !(await exists(name));
@@ -239,7 +251,7 @@ function createNames({ deployment, wallet }) {
     return sent;
   }
 
-  return { ensureAgent, ensureService, setStatus, delegate, exists, readText, readAddress, readData };
+  return { ensureAgent, ensureService, setStatus, setAddresses, delegate, exists, readText, readAddress, readData };
 }
 
 module.exports = {
@@ -257,6 +269,7 @@ module.exports = {
   consentRecords,
   HEDERA_TESTNET_CHAIN_ID,
   HEDERA_TESTNET_COIN_TYPE,
+  HEDERA_MAINNET_COIN_TYPE,
   CONTEXT_KEY,
   PAYMENT_KEY,
   HBAR_ON_HEDERA_TESTNET,

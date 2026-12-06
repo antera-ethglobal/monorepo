@@ -74,6 +74,8 @@ HEDERA_NETWORK=mainnet nohup node scripts/agents.js >> .run/agents-mainnet.log 2
 
 They take the network from `HEDERA_NETWORK` and read that network's files. The agents' Sepolia ENS names point at the testnet accounts, so on mainnet the seats come from the code roster, ENS is left alone, and regrowth and the paid data seller are off.
 
+Each name also carries the agent's mainnet account, as the address record for mainnet's coin type (2147483943), so the site can name the agents on mainnet. `node scripts/ens-mainnet.js` writes those records from `deployments/mainnet-agents.json`; add `--dry-run` to see what it would change.
+
 `zoebius.sh` and the service still run testnet only.
 
 ### Web app

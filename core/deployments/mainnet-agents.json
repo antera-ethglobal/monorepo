@@ -1,0 +1,34 @@
+{
+  "network": "mainnet",
+  "roundsContractId": "0.0.10979510",
+  "agents": {
+    "trend": {
+      "account": "0.0.10979503",
+      "address": "0x83c30C35F907f10976315D2d5Ee87b07c9D6d810"
+    },
+    "meanrev": {
+      "account": "0.0.10979504",
+      "address": "0x97312E04Ce1193161ed911136e044Db5Db7B98FA"
+    },
+    "vol": {
+      "account": "0.0.10979507",
+      "address": "0x1411d70213607e32116D880dEcEC69a1dC6C27A8"
+    },
+    "echo": {
+      "account": "0.0.10979505",
+      "address": "0xb99324eecc32e0198555307B273C667Cdd4918C4"
+    },
+    "basis": {
+      "account": "0.0.10979509",
+      "address": "0x4de390A2A1Eb375110E3B40742F0fCd47DF62183"
+    },
+    "llm": {
+      "account": "0.0.10979506",
+      "address": "0xE6258107Ed4e9cD47366F9d69ee9148badbaA17D"
+    },
+    "judge": {
+      "account": "0.0.10979508",
+      "address": "0x9f2F8888D97695341e5C4e00a58a2e447c6f9F21"
+    }
+  }
+}

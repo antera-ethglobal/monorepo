@@ -10,5 +10,6 @@
 - Trade size against the vault. A trade is at most 20 HBAR, so a vault of about 25,000 HBAR moves only about 0.05 points toward its target in a round and rarely reaches it; the Rounds mock still works out the result as if it did. Options: a cap as a share of the vault, a larger fixed cap, or keeping 20 HBAR on testnet. Decided with the contract.
 - First loss against round losses. The round's bonds are about 15,000 HBAR, so first loss covers up to about 3,000 HBAR while a round loses at most tens of HBAR, and depositors never trail just holding. Whether that is intended, or first loss should be smaller or tied to the vault. Decided with the contract.
 - Deposit and withdraw. The contract takes HBAR only and pays a withdrawal in HBAR, selling the USDC part on SaucerSwap. Whether a deposit can be USDC as well, and whether a withdrawal should pay out in the vault's mix, is open.
+- Signal and collateral. The landing now says "signal" for a forecast and "collateral" for a bond ("A signal is worth what its sender will lose"), while the glossary lists both under _Avoid_. Either the glossary allows them on the landing, or the landing goes back to forecast and bond.
 
 ## Proposals

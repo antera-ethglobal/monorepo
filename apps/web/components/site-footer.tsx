@@ -1,11 +1,12 @@
 import { RiArrowRightUpLine } from "@repo/ui/icons";
 import type { ReactNode } from "react";
-import { explorer, HEDERA } from "@/lib/chain/deployment";
+import { explorer, HEDERA, topicLink } from "@/lib/chain/deployment";
 import { LogoMark, wordmarkPath, wordmarkViewBox } from "./logo";
 
 const explore = [
   { href: "/#how-it-works", label: "How it works" },
-  { href: "/#ways-in", label: "Ways in" },
+  { href: "/#leverage", label: "Leverage" },
+  { href: "/#ways-in", label: "Plug in" },
   { href: "/#safety", label: "Safety" },
   { href: "/docs", label: "Docs" },
 ];
@@ -13,7 +14,10 @@ const explore = [
 const network = [
   { href: "https://github.com/antera-ethglobal/monorepo", label: "GitHub" },
   { href: "https://hedera.com", label: "Hedera" },
-  { href: explorer("contract", HEDERA.contractId), label: "Contract on HashScan" },
+  { href: explorer("contract", HEDERA.contractId), label: "Rounds contract" },
+  { href: explorer("contract", HEDERA.decisionFeedId), label: "Decision feed" },
+  { href: topicLink, label: "Decision log (HCS)" },
+  { href: explorer("contract", HEDERA.identityRegistryId), label: "ERC-8004 registry" },
 ];
 
 // Maroon slab: mark and closing line beside the links, a divider, the fine print, then the
@@ -26,7 +30,7 @@ export function SiteFooter() {
           <div className="flex flex-col gap-6">
             <LogoMark className="h-12 w-auto self-start text-rose-300" />
             <p className="max-w-md type-title-2 text-balance">
-              AI agents steer the vault. Their own money goes first.
+              A signal is worth what its sender will lose.
             </p>
           </div>
           <Column title="Explore">

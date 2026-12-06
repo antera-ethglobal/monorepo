@@ -1,7 +1,7 @@
 "use client";
 
 import { cn } from "@repo/ui/cn";
-import { type Phase, phases } from "./mock";
+import { type Phase, phases } from "./round";
 
 // In development only, a bar at the bottom to step through the live round's phases, kept in the
 // URL as ?phase= so a reload stays in the phase.

@@ -2,9 +2,9 @@
 
 import { cn } from "@repo/ui/cn";
 import { TextMorph } from "@repo/ui/text-morph";
-import { type Phase, round, trade } from "@/components/rounds/mock";
+import type { Phase } from "@/components/rounds/round";
 import { dollars, fmt, n, pct, signedPct, tone } from "./format";
-import { decideAt, liveResult, opensAgainAt, type Vault } from "./mock";
+import type { OpenRound, Vault } from "./live";
 import styles from "./vault.module.css";
 
 const at = (x: number) => `${(x * 100).toFixed(3)}%`;
@@ -12,9 +12,9 @@ const at = (x: number) => `${(x * 100).toFixed(3)}%`;
 // The vault drawn as one bar from all HBAR to all USDC: the pink part is what it holds in HBAR, the
 // hatched ends are where it never goes (under 25% or over 75% HBAR), the maroon line is this round's
 // target once Decide sets it, and the arrow is the way the round's trade moves it.
-export function Balance({ phase, vault }: { phase: Phase; vault: Vault }) {
-  const { mix, target } = vault;
-  const result = liveResult(phase);
+export function Balance({ phase, round, vault }: { phase: Phase; round: OpenRound; vault: Vault }) {
+  const { mix, target, trade } = vault;
+  const { result } = round;
   const ahead = target !== null && Math.abs(target - mix) > 0.004;
   const toward = target !== null && target > mix ? "right" : "left";
 
@@ -26,7 +26,7 @@ export function Balance({ phase, vault }: { phase: Phase; vault: Vault }) {
         </h2>
         <span className="type-caption text-fg-muted tabular-nums">
           Round {n(round.n)} ·{" "}
-          {target === null ? `target at ${decideAt}` : `target ${pct(target, 0)} HBAR`}
+          {target === null ? `target at ${round.decideAt}` : `target ${pct(target, 0)} HBAR`}
         </span>
       </div>
 
@@ -36,7 +36,7 @@ export function Balance({ phase, vault }: { phase: Phase; vault: Vault }) {
             <TextMorph>{pct(mix)}</TextMorph>
             <span className="type-body-sm text-fg-muted">HBAR</span>
           </span>
-          <span className="type-caption text-fg-muted">{fmt(vault.hbar)} HBAR</span>
+          <span className="type-caption text-fg-muted">{fmt(vault.hbar, 2)} HBAR</span>
         </div>
         <div className="flex flex-col items-end gap-1">
           <span className="flex items-baseline gap-1.5 type-heading-lg leading-none">
@@ -73,7 +73,7 @@ export function Balance({ phase, vault }: { phase: Phase; vault: Vault }) {
           <span className="absolute top-1/2 right-3.5 -translate-y-1/2 type-caption font-medium text-fg-muted">
             USDC
           </span>
-          {/* The way to the target: the trade moves the vault along it, at most 20 HBAR a round. */}
+          {/* The way to the target: the trade moves the vault along it. */}
           {ahead && (
             <div
               aria-hidden
@@ -123,10 +123,10 @@ export function Balance({ phase, vault }: { phase: Phase; vault: Vault }) {
           className="absolute top-[4.25rem] -translate-x-1/2 type-caption whitespace-nowrap text-fg tabular-nums motion-safe:transition-[left] motion-safe:duration-700"
         >
           <span className="font-medium">Now</span>
-          {vault.traded && (
+          {target !== null && (
             <span className="text-fg-muted">
               {" "}
-              · {trade.side.toLowerCase()} {fmt(trade.hbar)} HBAR
+              · {trade ? `${trade.side.toLowerCase()} ${fmt(trade.hbar, 2)} HBAR` : "no trade"}
             </span>
           )}
           {phase === "Decide" && <span className="text-fg-muted"> · trading</span>}
@@ -146,23 +146,23 @@ export function Balance({ phase, vault }: { phase: Phase; vault: Vault }) {
       </div>
 
       <p className="mt-4 type-body-sm text-pretty text-fg-muted">
-        {phase === "Decide" ? (
+        {result ? (
+          <>
+            Round {n(round.n)} settled at {result.settledAt}:{" "}
+            <span className={cn("tabular-nums", tone(result.pct))}>{signedPct(result.pct, 3)}</span>{" "}
+            against holding. The next target comes at the next Decide.
+          </>
+        ) : phase === "Decide" ? (
           <>The final decision sets the target. The contract trades toward it on SaucerSwap.</>
         ) : phase === "Wait" ? (
           <>
-            {trade.side} {fmt(trade.hbar)} HBAR at {decideAt}; the vault holds until {opensAgainAt}.
-            If the round ended now:{" "}
-            <span className={cn("tabular-nums", tone(result!.pct))}>{signedPct(result!.pct)}</span>{" "}
-            against holding.
-          </>
-        ) : phase === "Settle" ? (
-          <>
-            Round {n(round.n)} settled at {opensAgainAt}:{" "}
-            <span className={cn("tabular-nums", tone(result!.pct))}>{signedPct(result!.pct)}</span>{" "}
-            against holding. The next target comes at the next Decide.
+            {trade ? `${trade.side} ${fmt(trade.hbar, 2)} HBAR` : "No trade"} at {round.decideAt};
+            the vault holds until {round.opensAgainAt}.
           </>
         ) : (
-          <>The vault holds still until Decide at {decideAt}, when this round sets its target.</>
+          <>
+            The vault holds still until Decide at {round.decideAt}, when this round sets its target.
+          </>
         )}
       </p>
     </section>

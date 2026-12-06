@@ -6,8 +6,9 @@ import { Sheet, SheetBody, SheetContent, SheetHeader, SheetTitle } from "@repo/u
 import Link from "next/link";
 import { useState } from "react";
 import { signed } from "@/components/rounds/lib";
+import { shortHash } from "@/components/rounds/round";
 import { fmt, tone } from "@/components/vault/format";
-import { type Activity, dayLabel, type Kind, todayIndex, visitor } from "./mock";
+import type { Activity, Kind } from "./live";
 
 const filters: { id: Kind | "all"; label: string }[] = [
   { id: "all", label: "All" },
@@ -17,19 +18,21 @@ const filters: { id: Kind | "all"; label: string }[] = [
 ];
 
 // Everything the visitor did and everything it made or lost, newest first, grouped by day. Money
-// moved in stays neutral; only gains and losses are green or red. Rounds link to their page.
+// moved in or out stays neutral; only gains and losses are green or red. Rounds link to their page.
 export function ActivitySheet({
   open,
   onOpenChange,
+  account,
   items,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  account: string;
   items: Activity[];
 }) {
   const [filter, setFilter] = useState<Kind | "all">("all");
   const shown = items.filter((a) => filter === "all" || a.kind === filter);
-  const days = [...new Set(shown.map((a) => a.d))];
+  const days = [...new Set(shown.map((a) => a.day))];
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
@@ -37,7 +40,7 @@ export function ActivitySheet({
         <SheetHeader>
           <SheetTitle>All activity</SheetTitle>
           <p className="type-caption text-fg-muted">
-            {visitor.name} · <span className="font-mono">{visitor.account}</span> · amounts in HBAR
+            <span className="font-mono">{shortHash(account)}</span> · amounts in HBAR
           </p>
         </SheetHeader>
         <div className="px-5 pb-3">
@@ -65,18 +68,17 @@ export function ActivitySheet({
           </div>
         </div>
         <SheetBody>
-          {days.map((d) => (
-            <section
-              key={d}
-              aria-label={d === todayIndex ? "Today" : dayLabel(d)}
-              className="mt-4 first:mt-1"
-            >
-              <h3 className="type-caption font-medium text-fg-muted">
-                {d === todayIndex ? "Today" : dayLabel(d)}
-              </h3>
+          {shown.length === 0 && (
+            <p className="mt-1 type-caption text-fg-muted">
+              {filter === "backings" ? "Backing is not in the contract yet." : "Nothing here yet."}
+            </p>
+          )}
+          {days.map((day) => (
+            <section key={day} aria-label={day} className="mt-4 first:mt-1">
+              <h3 className="type-caption font-medium text-fg-muted">{day}</h3>
               <ol className="mt-1 flex flex-col">
                 {shown
-                  .filter((a) => a.d === d)
+                  .filter((a) => a.day === day)
                   .map((a) => (
                     <li key={a.key} className="border-b border-border last:border-b-0">
                       <Entry item={a} />
@@ -101,13 +103,12 @@ function Entry({ item: a }: { item: Activity }) {
       </span>
       <span className="flex shrink-0 flex-col items-end type-body-sm tabular-nums">
         {a.money === "result" ? (
-          <span className={Math.abs(a.amount) < 0.05 ? "text-fg-muted" : tone(a.amount)}>
-            {Math.abs(a.amount) < 0.05 ? "0.0" : signed(a.amount)}
+          <span className={Math.abs(a.amount) < 0.005 ? "text-fg-muted" : tone(a.amount)}>
+            {Math.abs(a.amount) < 0.005 ? "0.00" : signed(a.amount, 2)}
           </span>
-        ) : a.amount > 0 ? (
-          <span>{fmt(a.amount)}</span>
-        ) : null}
-        {a.pending && <span className="type-caption text-fg-muted">if now</span>}
+        ) : (
+          <span>{fmt(a.amount, 2)}</span>
+        )}
       </span>
       <span className="flex w-4 shrink-0 justify-end pt-0.5 text-fg-muted">
         {a.href && <RiArrowRightSLine className="size-4" aria-hidden />}
@@ -116,11 +117,9 @@ function Entry({ item: a }: { item: Activity }) {
   );
   const cls = "flex items-start gap-3 py-2.5";
   if (!a.href) return <div className={cls}>{body}</div>;
-  const external = a.href.startsWith("http");
   return (
     <Link
       href={a.href}
-      {...(external ? { target: "_blank", rel: "noreferrer" } : {})}
       className={cn(
         cls,
         "-mx-2 rounded-md px-2 transition-colors hover:bg-fg/5 focus-visible:outline-2 focus-visible:outline-accent",

@@ -1,45 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { phaseEnd } from "./lib";
-import { nowIn, type Phase } from "./mock";
-import { PhaseBar } from "./phase-bar";
+import { Loading, useLive } from "@/components/live/live";
+import { useRounds } from "./live";
 import { RoundsView } from "./rounds-view";
 
-// The current time, updated every second, so the mock round's clock runs.
-function useTick() {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const id = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(id);
-  }, []);
-  return now;
-}
-
-// Runs the mock round's clock inside the current phase and, in development, a bar to step
-// through the phases (kept in the URL as ?phase=).
-export function LiveRounds({ initialPhase }: { initialPhase: Phase }) {
-  const [phase, setPhase] = useState(initialPhase);
-  const [enteredAt, setEnteredAt] = useState(() => Date.now());
-  const tick = useTick();
-
-  const end = phaseEnd(phase);
-  const elapsed = Math.max(0, (tick - enteredAt) / 1000);
-  // The clock never runs past the phase's end, so the mock holds still at 0:00.
-  const now = end === null ? nowIn[phase] : Math.min(end, nowIn[phase] + elapsed / 60);
-  const s = Math.max(0, Math.round(((end ?? now) - now) * 60));
-  const left = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
-
-  return (
-    <>
-      <RoundsView phase={phase} now={now} left={left} />
-      <PhaseBar
-        phase={phase}
-        onChange={(p) => {
-          setPhase(p);
-          setEnteredAt(Date.now());
-        }}
-      />
-    </>
-  );
+// The Rounds page body on the contract's open round, redrawn as the clock and the chain move.
+export function LiveRounds() {
+  const { error } = useLive();
+  const rounds = useRounds();
+  if (!rounds) return <Loading error={error} />;
+  return <RoundsView rounds={rounds} />;
 }

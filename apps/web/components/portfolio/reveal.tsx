@@ -2,55 +2,76 @@
 
 import { Button } from "@repo/ui/button";
 import { RiCheckLine } from "@repo/ui/icons";
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useLive } from "@/components/live/live";
+import { useWallet, walletError } from "@/components/live/wallet";
 import { HcsLink } from "@/components/rounds/lib";
-import { round } from "@/components/rounds/mock";
-import { n, pct } from "@/components/vault/format";
-import { liveForecast, revealCloses } from "./mock";
+import { whenOf } from "@/components/rounds/live";
+import { fmt, n, pct } from "@/components/vault/format";
+import { explorer, HEDERA } from "@/lib/chain/deployment";
+import {
+  encodeCall,
+  type Mine,
+  recoverProb,
+  saltOf,
+  secretMessage,
+  type Snapshot,
+} from "@/lib/chain/live";
 
-type Step = "idle" | "signing" | "sending" | "done";
+type Step = "idle" | "signing" | "sending";
 
-// The one thing done in place: a quiet line for a sealed forecast that can be revealed, shown only
-// during Reveal. Revealing asks the wallet for a signature (the seal's secret comes from it, so no
-// key lives in the browser), sends the reveal, and leaves a line with its HCS record.
-export function RevealLine({
-  revealed,
-  onRevealed,
-}: {
-  revealed: boolean;
-  onRevealed: () => void;
-}) {
-  const [step, setStep] = useState<Step>(revealed ? "done" : "idle");
+// The one thing done in place: a quiet line for the visitor's sealed forecast in the open round,
+// shown only during Reveal. Revealing asks the wallet for a signature (the seal's secret comes from
+// it, so no key lives in the browser), sends the reveal, and leaves a line with its transaction.
+export function RevealLine({ snapshot, mine }: { snapshot: Snapshot; mine: Mine }) {
+  const { send, sign } = useWallet();
+  const { refresh } = useLive();
+  const [step, setStep] = useState<Step>("idle");
+  const [error, setError] = useState("");
+  // The probability this page just revealed, until the next read of the contract shows it.
+  const [sent, setSent] = useState<number | null>(null);
 
-  useEffect(() => {
-    if (step === "signing") {
-      const t = setTimeout(() => setStep("sending"), 1400);
-      return () => clearTimeout(t);
+  const roundId = snapshot.roundId;
+  const revealed = snapshot.history.rounds
+    .get(roundId)
+    ?.reveals.find((x) => x.agent === mine.account);
+  const p = revealed?.p ?? sent;
+  const bond = `${fmt(mine.bond, 2)} HBAR bond`;
+
+  async function reveal() {
+    setError("");
+    setStep("signing");
+    try {
+      const salt = saltOf(await sign(secretMessage(roundId)));
+      const bps = recoverProb(roundId, mine.account, salt, mine.commitHash!);
+      if (bps === null) {
+        setError("This wallet's secret does not match the sealed forecast.");
+        return;
+      }
+      setStep("sending");
+      await send({ to: HEDERA.rounds, data: encodeCall.reveal(bps, salt) });
+      setSent(bps / 10_000);
+      await refresh();
+    } catch (e) {
+      setError(walletError(e));
+    } finally {
+      setStep("idle");
     }
-    if (step === "sending") {
-      const t = setTimeout(() => {
-        setStep("done");
-        onRevealed();
-      }, 900);
-      return () => clearTimeout(t);
-    }
-  }, [step, onRevealed]);
-
-  const busy = step === "signing" || step === "sending";
+  }
 
   return (
     <div
       role="status"
       className="flex min-h-[3.25rem] flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-border py-2.5 type-body-sm"
     >
-      {step === "done" ? (
+      {mine.revealed || sent !== null ? (
         <p className="flex flex-wrap items-center gap-x-1.5 text-fg-muted">
           <RiCheckLine className="size-4 text-fg" aria-hidden />
           <span className="text-fg">Revealed</span>
           <span className="tabular-nums">
-            {pct(liveForecast.p, 0)} in round {n(round.n)}, {liveForecast.bond} HBAR bond.
+            {p !== null && `${pct(p)} `}in round {n(roundId)}, {bond}.
           </span>
-          <HcsLink />
+          {revealed && <HcsLink href={explorer("transaction", revealed.tx)}>Transaction</HcsLink>}
         </p>
       ) : (
         <>
@@ -65,19 +86,13 @@ export function RevealLine({
                 ? "Sign the message in your wallet to open the seal"
                 : step === "sending"
                   ? "Sending the reveal to the contract"
-                  : `Round ${n(round.n)}, ${liveForecast.bond} HBAR bond. Reveal by ${revealCloses} or the bond goes to the vault.`}
+                  : `Round ${n(roundId)}, ${bond}. Reveal by ${whenOf(snapshot.revealEnd)} or the bond goes to the vault.`}
             </span>
           </p>
-          <div className="flex items-center gap-1">
-            {step === "signing" && (
-              <Button size="sm" variant="ghost" onClick={() => setStep("idle")}>
-                Cancel
-              </Button>
-            )}
-            <Button size="sm" loading={busy} onClick={() => setStep("signing")}>
-              Reveal
-            </Button>
-          </div>
+          <Button size="sm" loading={step !== "idle"} onClick={reveal}>
+            Reveal
+          </Button>
+          {error && <p className="basis-full type-caption text-danger">{error}</p>}
         </>
       )}
     </div>

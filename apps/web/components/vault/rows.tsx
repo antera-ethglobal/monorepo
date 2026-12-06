@@ -3,27 +3,44 @@
 import { cn } from "@repo/ui/cn";
 import Link from "next/link";
 import { type ReactNode, useState } from "react";
-import { type Phase, round } from "@/components/rounds/mock";
 import { useWidth } from "@/components/rounds/lib";
 import { dollars, fmt, n, signed, signedPct, tone } from "./format";
-import { history, liveResult, pastResults, since, type Vault } from "./mock";
+import type { HistoryPoint, RoundResult, Vault } from "./live";
 
 // Three compact rows under the balance: the vault's value, its value against just holding since
 // it opened, and its gain or loss in each recent round. Each row's figure on the right follows
 // the pointer, so the details stay out of sight until asked for.
-export function Rows({ phase, vault }: { phase: Phase; vault: Vault }) {
+export function Rows({
+  vault,
+  current,
+  pastResults,
+  history,
+  since,
+}: {
+  vault: Vault;
+  /** The open round's number. */
+  current: number;
+  pastResults: RoundResult[];
+  history: HistoryPoint[];
+  since: string;
+}) {
   return (
     <section aria-label="The vault over time" className="flex flex-col border-t border-border">
       <Row
         label="Value"
-        figure={<Figure main={`${fmt(vault.value)} HBAR`} sub={dollars(vault.usd)} />}
+        figure={
+          <Figure
+            main={`${fmt(vault.value, 2)} HBAR`}
+            sub={vault.usd === null ? "no USDC held" : dollars(vault.usd)}
+          />
+        }
       >
         <span className="type-caption text-fg-muted tabular-nums">
-          {fmt(vault.sharePrice, 4)} HBAR a share · {n(Math.round(vault.shares))} shares
+          {fmt(vault.sharePrice, 4)} HBAR a share · {fmt(vault.shares, 2)} shares
         </span>
       </Row>
-      <AgainstHolding />
-      <PerRound phase={phase} />
+      <AgainstHolding history={history} since={since} />
+      <PerRound rounds={pastResults} current={current} />
     </section>
   );
 }
@@ -57,15 +74,16 @@ function Figure({ main, sub, className }: { main: ReactNode; sub: ReactNode; cla
 
 /* Against holding */
 
-function AgainstHolding() {
+function AgainstHolding({ history, since }: { history: HistoryPoint[]; since: string }) {
   const [ref, width] = useWidth<HTMLDivElement>();
   const [hover, setHover] = useState<number | null>(null);
   const h = 40;
   const values = history.map((p) => p.pct);
   const lo = Math.min(0, ...values);
   const hi = Math.max(...values);
-  const x = (i: number) => (i / (history.length - 1)) * width;
-  const y = (v: number) => 3 + (1 - (v - lo) / (hi - lo)) * (h - 6);
+  // Before any round settles there is one point, and rounds without a trade leave the line flat.
+  const x = (i: number) => (history.length > 1 ? (i / (history.length - 1)) * width : 0);
+  const y = (v: number) => 3 + (1 - (hi > lo ? (v - lo) / (hi - lo) : 0.5)) * (h - 6);
   const path = history
     .map((p, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(p.pct).toFixed(1)}`)
     .join("");
@@ -130,34 +148,36 @@ function AgainstHolding() {
 
 /* Per round */
 
-function PerRound({ phase }: { phase: Phase }) {
-  const live = liveResult(phase);
-  const rounds = live ? [...pastResults, live] : pastResults;
+function PerRound({ rounds, current }: { rounds: RoundResult[]; current: number }) {
   const [hover, setHover] = useState<number | null>(null);
-  const shown = rounds.find((r) => r.n === hover) ?? rounds.at(-1)!;
+  const shown = rounds.find((r) => r.n === hover) ?? rounds.at(-1);
   const top = Math.max(...rounds.map((r) => Math.abs(r.pct)));
 
   return (
     <Row
       label="Per round"
       figure={
-        <Figure
-          main={
-            <>
-              <span className={tone(shown.hbar)}>{signed(shown.hbar)} HBAR</span>
-              <span className="ml-1.5 type-caption font-normal text-fg-muted">
-                {signedPct(shown.pct)}
-              </span>
-            </>
-          }
-          sub={
-            <>
-              {shown.settled ? `Round ${n(shown.n)}` : `Round ${n(shown.n)} so far`}
-              {shown.toAgents > 0 && `, ${fmt(shown.toAgents)} to the agents`}
-              {shown.fromBonds > 0 && ", paid by the bonds"}
-            </>
-          }
-        />
+        shown ? (
+          <Figure
+            main={
+              <>
+                <span className={tone(shown.hbar)}>{signed(shown.hbar, 4)} HBAR</span>
+                <span className="ml-1.5 type-caption font-normal text-fg-muted">
+                  {signedPct(shown.pct, 3)}
+                </span>
+              </>
+            }
+            sub={
+              <>
+                Round {n(shown.n)}
+                {shown.toAgents > 0 && `, ${fmt(shown.toAgents, 4)} to the agents`}
+                {shown.fromBonds > 0 && ", paid by the bonds"}
+              </>
+            }
+          />
+        ) : (
+          <Figure main="–" sub="no round settled yet" />
+        )
       }
     >
       <ol
@@ -166,12 +186,12 @@ function PerRound({ phase }: { phase: Phase }) {
         onPointerLeave={() => setHover(null)}
       >
         {rounds.map((r) => {
-          const size = `${Math.max(6, (Math.abs(r.pct) / top) * 50)}%`;
+          const size = `${Math.max(6, top ? (Math.abs(r.pct) / top) * 50 : 0)}%`;
           return (
             <li key={r.n} className="flex flex-1">
               <Link
-                href={r.n === round.n ? "/app/rounds" : `/app/rounds/${r.n}`}
-                aria-label={`Round ${n(r.n)}: ${signed(r.hbar)} HBAR, ${signedPct(r.pct)} against holding${r.settled ? "" : ", not settled yet"}`}
+                href={r.n === current ? "/app/rounds" : `/app/rounds/${r.n}`}
+                aria-label={`Round ${n(r.n)}: ${signed(r.hbar, 4)} HBAR, ${signedPct(r.pct, 3)} against holding`}
                 onPointerEnter={() => setHover(r.n)}
                 onFocus={() => setHover(r.n)}
                 onBlur={() => setHover(null)}
@@ -185,7 +205,6 @@ function PerRound({ phase }: { phase: Phase }) {
                     "absolute inset-x-[30%] rounded-[2px]",
                     r.pct >= 0 ? "bottom-1/2" : "top-1/2",
                     r.pct >= 0 ? "bg-success" : "bg-danger",
-                    !r.settled && "opacity-40",
                     hover !== null && hover !== r.n && "opacity-30",
                   )}
                 />

@@ -1,9 +1,17 @@
 "use client";
 
 import { useId, useState } from "react";
-import { type Phase, phaseStart, priceFrom, roundLength } from "./mock";
 import { signedPct, usd, useWidth } from "./lib";
-import { current, priceRangeOf, type RoundData, stateAt, timeAt } from "./round";
+import {
+  type Phase,
+  phaseStart,
+  priceFrom,
+  priceRangeOf,
+  type RoundData,
+  roundLength,
+  stateAt,
+  timeAt,
+} from "./round";
 
 const tickAt = [priceFrom, 0, phaseStart.Decide, roundLength];
 
@@ -14,23 +22,25 @@ export function PriceChart({
   phase,
   now,
   height = 104,
-  data = current,
+  data,
 }: {
   phase: Phase;
   now: number;
   height?: number;
-  /** The round to draw; the live round unless given. */
-  data?: RoundData;
+  data: RoundData;
 }) {
   const id = useId();
   const [ref, width] = useWidth<HTMLDivElement>();
   const [hover, setHover] = useState<number | null>(null);
   const live = stateAt(data, phase);
   const { prices } = data;
-  const { min: priceMin, max: priceMax } = priceRangeOf(data);
+  // The entry counts toward the range, so its line stays inside the chart.
+  const range = priceRangeOf(data);
+  const priceMin = Math.min(range.min, live.entry ?? range.min);
+  const priceMax = Math.max(range.max, live.entry ?? range.max);
   const timeOf = (t: number) => timeAt(data.opensAt, t);
   const h = height;
-  const pad = 0.00035;
+  const pad = Math.max((priceMax - priceMin) * 0.2, priceMax * 0.001);
   const x = (t: number) => ((t - priceFrom) / (roundLength - priceFrom)) * width;
   const y = (p: number) => h - ((p - (priceMin - pad)) / (priceMax - priceMin + 2 * pad)) * h;
   const shown = prices.filter((p) => p.t <= now + 1e-9);
@@ -47,7 +57,7 @@ export function PriceChart({
 
   return (
     <div ref={ref} className="relative">
-      {width > 0 && (
+      {width > 0 && prices.length > 0 && (
         <svg
           width={width}
           height={h + 18}

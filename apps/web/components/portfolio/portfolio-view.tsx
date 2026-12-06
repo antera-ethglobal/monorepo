@@ -5,44 +5,36 @@ import { cn } from "@repo/ui/cn";
 import { RiHistoryLine } from "@repo/ui/icons";
 import { TextMorph } from "@repo/ui/text-morph";
 import Link from "next/link";
-import { useCallback, useMemo, useState } from "react";
+import { type ReactNode, useState } from "react";
+import { Loading, useLive } from "@/components/live/live";
+import { useWallet, walletError } from "@/components/live/wallet";
 import { signed, signedPct } from "@/components/rounds/lib";
-import { type Phase, round } from "@/components/rounds/mock";
-import { PhaseBar } from "@/components/rounds/phase-bar";
 import { dollars, fmt, tone } from "@/components/vault/format";
 import { ActivitySheet } from "./activity";
 import { Legend, RangeButtons, ValueChart } from "./chart";
-import { activityOf, gainOver, portfolioAt, pointsFor, type Range, ranges, visitor } from "./mock";
+import { gainOver, pointsFor, type Range, sinceOf, usePortfolio } from "./live";
 import { RevealLine } from "./reveal";
 import { Rows } from "./rows";
 
 const link =
   "text-fg-muted underline decoration-border-strong underline-offset-2 transition-colors hover:text-fg hover:decoration-fg-muted";
 
-// The Portfolio page: one drawing leads. The visitor's value over time, stacked by source (vault
-// share, backings, forecast bonds), under a lead figure in the Vault page's style; compact rows per
-// source below link to where each is changed, a quiet line reveals a sealed forecast in place, and
-// the full history sits behind "All activity". On mock data for now; in development a bar at the
-// bottom steps through the live round's phases and a toggle above it shows a visitor with nothing.
-export function PortfolioView({
-  initialPhase,
-  initialEmpty,
-}: {
-  initialPhase: Phase;
-  initialEmpty: boolean;
-}) {
-  const [phase, setPhase] = useState(initialPhase);
-  const [empty, setEmpty] = useState(initialEmpty);
+// The Portfolio page: one drawing leads. The connected wallet's value over time, stacked by source
+// (vault share, backings, forecast bonds), under a lead figure in the Vault page's style; compact
+// rows per source below link to where each is changed, a quiet line reveals a sealed forecast in
+// place, and the full history sits behind "All activity". Without a wallet, or with one that has
+// put nothing in, the chart's place says what will show there.
+export function PortfolioView() {
+  const { error } = useLive();
+  const live = usePortfolio();
   const [range, setRange] = useState<Range>("all");
-  const [revealed, setRevealed] = useState(false);
   const [sheet, setSheet] = useState(false);
 
-  const portfolio = useMemo(() => portfolioAt(phase, revealed), [phase, revealed]);
-  const points = useMemo(() => pointsFor(range, portfolio), [range, portfolio]);
-  const gain = gainOver(points);
-  const since = ranges.find((r) => r.id === range)!.since;
-  const projecting = portfolio.forecasts.live.status === "projected";
-  const onRevealed = useCallback(() => setRevealed(true), []);
+  if (!live) return <Loading error={error} />;
+  const { rounds, mine, portfolio } = live;
+  const points = portfolio ? pointsFor(range, portfolio.points) : [];
+  const gain = portfolio && gainOver(points);
+  const since = portfolio ? sinceOf(range, portfolio.since) : "";
 
   return (
     <div className="flex flex-col px-6 pt-1 pb-28">
@@ -51,7 +43,7 @@ export function PortfolioView({
           <h2 id="portfolio-total" className="type-heading-sm">
             Your money in Antera
           </h2>
-          {!empty && (
+          {portfolio && (
             <Button
               size="sm"
               variant="secondary"
@@ -66,16 +58,18 @@ export function PortfolioView({
         <div className="mt-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-3 tabular-nums">
           <div className="flex flex-col gap-1">
             <span className="flex items-baseline gap-1.5 type-heading-lg leading-none">
-              <TextMorph>{fmt(empty ? 0 : portfolio.total)}</TextMorph>
+              <TextMorph>{fmt(portfolio?.total ?? 0, 2)}</TextMorph>
               <span className="type-body-sm text-fg-muted">HBAR</span>
             </span>
             <span className="type-caption text-fg-muted">
-              {empty
-                ? "Nothing in Antera yet"
-                : `${dollars(portfolio.total * portfolio.price)} at $${portfolio.price.toFixed(5)}`}
+              {portfolio
+                ? `${dollars(portfolio.total * portfolio.price)} at $${portfolio.price.toFixed(5)}`
+                : mine
+                  ? "Nothing in Antera yet"
+                  : "No wallet connected"}
             </span>
           </div>
-          {!empty && (
+          {gain && (
             <div className="flex flex-col items-end gap-1">
               <span
                 className={cn(
@@ -83,33 +77,34 @@ export function PortfolioView({
                   tone(gain.total),
                 )}
               >
-                <TextMorph>{signed(gain.total)}</TextMorph>
+                <TextMorph>{signed(gain.total, 2)}</TextMorph>
                 <span className="type-body-sm text-fg-muted">HBAR</span>
               </span>
               <span className="type-caption text-fg-muted">
-                <span className={tone(gain.total)}>{signedPct(gain.pct, 1)}</span> {since}
-                {projecting && `, if round ${round.n.toLocaleString("en-US")} ended now`}
+                <span className={tone(gain.total)}>{signedPct(gain.pct)}</span> {since}
               </span>
             </div>
           )}
         </div>
 
-        {empty ? (
-          <EmptyChart />
-        ) : (
+        {portfolio ? (
           <>
             <div className="mt-6 mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
               <Legend />
               <RangeButtons range={range} onChange={setRange} />
             </div>
-            <ValueChart points={points} range={range} />
+            {points.length < 2 ? <EmptyChart /> : <ValueChart points={points} range={range} />}
           </>
+        ) : (
+          <EmptyChart>{!mine && <Connect />}</EmptyChart>
         )}
       </section>
 
       <div className="mt-6">
-        {!empty && phase === "Reveal" && <RevealLine revealed={revealed} onRevealed={onRevealed} />}
-        <Rows portfolio={empty ? null : portfolio} gains={empty ? null : gain.by} since={since} />
+        {mine?.sealed && rounds.phase === "Reveal" && (
+          <RevealLine snapshot={rounds.snapshot} mine={mine} />
+        )}
+        <Rows portfolio={portfolio} gains={gain && gain.by} since={since} phase={rounds.phase} />
       </div>
 
       <p className="mt-6 type-caption text-fg-muted">
@@ -124,17 +119,19 @@ export function PortfolioView({
         .
       </p>
 
-      {!empty && (
-        <ActivitySheet open={sheet} onOpenChange={setSheet} items={activityOf(portfolio)} />
+      {mine && portfolio && (
+        <ActivitySheet
+          open={sheet}
+          onOpenChange={setSheet}
+          account={mine.account}
+          items={portfolio.activity}
+        />
       )}
-
-      <PhaseBar phase={phase} onChange={setPhase} />
-      <EmptyToggle empty={empty} onChange={setEmpty} />
     </div>
   );
 }
 
-function EmptyChart() {
+function EmptyChart({ children }: { children?: ReactNode }) {
   return (
     <div className="mt-6 flex h-44 flex-col items-center justify-center gap-1 px-6 text-center sm:h-52">
       <p className="type-body-sm text-fg">Nothing here yet</p>
@@ -142,27 +139,33 @@ function EmptyChart() {
         Your value shows here, split by source, once you deposit into the vault, back an agent or
         forecast a round.
       </p>
+      {children}
     </div>
   );
 }
 
-// In development only, a toggle above the phase bar for a visitor with nothing yet, kept in the URL
-// as ?empty=1 until accounts exist.
-function EmptyToggle({ empty, onChange }: { empty: boolean; onChange: (empty: boolean) => void }) {
-  if (process.env.NODE_ENV !== "development") return null;
+function Connect() {
+  const { available, connect } = useWallet();
+  const [error, setError] = useState("");
+  if (!available) {
+    return (
+      <p className="type-caption text-fg-muted">A browser wallet such as MetaMask is needed.</p>
+    );
+  }
   return (
-    <button
-      type="button"
-      onClick={() => {
-        onChange(!empty);
-        const url = new URL(window.location.href);
-        if (empty) url.searchParams.delete("empty");
-        else url.searchParams.set("empty", "1");
-        window.history.replaceState(null, "", url);
-      }}
-      className="fixed bottom-14 left-1/2 z-50 -translate-x-1/2 rounded-lg bg-neutral-800 px-2.5 py-1.5 font-mono text-xs text-white shadow-lg hover:bg-neutral-700"
-    >
-      {empty ? "Visitor: empty" : `Visitor: ${visitor.name}`}
-    </button>
+    <>
+      <Button
+        size="sm"
+        variant="secondary"
+        className="mt-2"
+        onClick={() => {
+          setError("");
+          connect().catch((e: unknown) => setError(walletError(e)));
+        }}
+      >
+        Connect wallet
+      </Button>
+      {error && <p className="type-caption text-danger">{error}</p>}
+    </>
   );
 }

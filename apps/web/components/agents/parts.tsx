@@ -6,7 +6,7 @@ export const n = (x: number) => x.toLocaleString("en-US");
 export const record = (x: number) => x.toFixed(2);
 export const money = (x: number) => (x >= 0 ? "text-success" : "text-danger");
 
-/** The track record over the last 100 rounds as a thin line, scaled to at least 0.08 of height. */
+/** A track record's path as a thin line, scaled to at least 0.08 of height. */
 export function Sparkline({
   values,
   className,
@@ -48,10 +48,14 @@ export function Sparkline({
   );
 }
 
+const pill =
+  "shrink-0 rounded-full px-1.5 type-caption font-sans tracking-normal whitespace-nowrap text-fg-muted inset-ring inset-ring-border";
+
 export function ByHand() {
-  return (
-    <span className="shrink-0 rounded-full px-1.5 type-caption font-sans tracking-normal whitespace-nowrap text-fg-muted inset-ring inset-ring-border">
-      by hand
-    </span>
-  );
+  return <span className={pill}>by hand</span>;
+}
+
+/** On an agent that can't take a seat any more. */
+export function Cut() {
+  return <span className={pill}>cut</span>;
 }

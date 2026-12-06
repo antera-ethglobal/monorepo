@@ -4,11 +4,11 @@ import { cn } from "@repo/ui/cn";
 import { type KeyboardEvent, useState } from "react";
 import { signed, useWidth } from "@/components/rounds/lib";
 import { fmt } from "@/components/vault/format";
-import { type Point, type Range, ranges, resultOf, type Sources, totalOf } from "./mock";
+import { type Point, type Range, ranges, resultOf, type Sources, totalOf } from "./live";
 
 // The visitor's value over time as a stacked area, one band per source, with a 2px surface gap
 // between bands so they read apart without leaning on color alone. A pointer or the arrow keys read
-// one point: each source's value and the gain or loss over that day or round.
+// one point: each source's value and the gain or loss since the point before.
 
 export const sources: { key: keyof Sources; label: string; fill: string; swatch: string }[] = [
   { key: "vault", label: "Vault share", fill: "fill-rose-200", swatch: "bg-rose-200" },
@@ -94,14 +94,15 @@ export function ValueChart({ points, range }: { points: Point[]; range: Range })
     const upper = stacks.map(
       (s, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(s[level + 1]!).toFixed(1)}`,
     );
-    const lower = stacks.map((s, i) => `L${x(i).toFixed(1)},${y(s[level]!).toFixed(1)}`).reverse();
+    const lower = stacks.map((s, i) => `L${x(i).toFixed(1)},${y(s[level]!).toFixed(1)}`);
+    lower.reverse();
     return `${upper.join("")}${lower.join("")}Z`;
   };
 
   const at = hover ?? null;
-  const shown = at === null ? null : points[at]!;
+  const shown = at === null ? undefined : points[at];
   const last = points.length - 1;
-  const xLabels = [0, Math.round(last / 2), last];
+  const xLabels = [...new Set([0, Math.round(last / 2), last])];
 
   function pick(clientX: number, box: DOMRect) {
     const i = Math.round(((clientX - box.left) / plotW) * last);
@@ -126,7 +127,7 @@ export function ValueChart({ points, range }: { points: Point[]; range: Range })
 
   const first = points[0]!;
   const end = points[last]!;
-  const summary = `Your value from ${fmt(totalOf(first))} HBAR (${first.label}) to ${fmt(totalOf(end))} HBAR now, split into vault share, backings and forecast bonds. Use the arrow keys to read each ${range === "today" ? "round" : "day"}.`;
+  const summary = `Your value from ${fmt(totalOf(first), 2)} HBAR (${first.label}) to ${fmt(totalOf(end), 2)} HBAR now, split into vault share, backings and forecast bonds. Use the arrow keys to read each round.`;
 
   return (
     <div ref={ref} className="relative" style={{ height: h }}>
@@ -181,12 +182,12 @@ export function ValueChart({ points, range }: { points: Point[]; range: Range })
               strokeLinejoin="round"
             />
 
-            {xLabels.map((i, k) => (
+            {xLabels.map((i) => (
               <text
-                key={`${i}-${k}`}
+                key={i}
                 x={x(i)}
                 y={h - 5}
-                textAnchor={k === 0 ? "start" : k === 2 ? "end" : "middle"}
+                textAnchor={i === 0 ? "start" : i === last ? "end" : "middle"}
                 className="fill-fg-muted text-[11px] tabular-nums"
               >
                 {i === last ? "Now" : shortLabel(points[i]!)}
@@ -234,17 +235,7 @@ const shortLabel = (p: Point) => p.label.replace("Round ", "#");
 function Reading({ point, left, width }: { point: Point; left: number; width: number }) {
   const flip = left > width * 0.6;
   const result = resultOf(point);
-  const daily = point.key.startsWith("d") || point.key === "today";
-  const period =
-    point.key === "start"
-      ? null
-      : point.now
-        ? daily
-          ? "Today so far"
-          : "This round"
-        : daily
-          ? "That day"
-          : "That round";
+  const period = point.key === "start" ? null : point.now ? "Since the last round" : "That round";
   return (
     <div
       aria-live="polite"
@@ -261,33 +252,33 @@ function Reading({ point, left, width }: { point: Point; left: number; width: nu
           <div key={s.key} className="flex items-center gap-2">
             <Swatch className={cn(s.swatch, "ring-1 ring-white/30")} />
             <dt className="flex-1 text-white/75">{s.label}</dt>
-            <dd>{point.values[s.key] > 0.05 ? fmt(point.values[s.key]) : "–"}</dd>
+            <dd>{point.values[s.key] > 0.005 ? fmt(point.values[s.key], 2) : "–"}</dd>
           </div>
         ))}
         <div className="mt-1 flex items-center gap-2 border-t border-white/15 pt-1.5">
           <dt className="flex-1 text-white/75">Total</dt>
-          <dd className="font-medium">{fmt(totalOf(point))} HBAR</dd>
+          <dd className="font-medium">{fmt(totalOf(point), 2)} HBAR</dd>
         </div>
         {period && (
           <div className="flex items-center gap-2">
             <dt className="flex-1 text-white/75">{period}</dt>
             <dd
               className={
-                Math.abs(result) < 0.05
+                Math.abs(result) < 0.005
                   ? "text-white/75"
                   : result > 0
                     ? "text-green-300"
                     : "text-red-300"
               }
             >
-              {Math.abs(result) < 0.05 ? "0.0" : signed(result)} HBAR
+              {Math.abs(result) < 0.005 ? "0.00" : signed(result, 2)} HBAR
             </dd>
           </div>
         )}
         {point.flow > 0 && (
           <div className="flex items-center gap-2">
             <dt className="flex-1 text-white/75">You put in</dt>
-            <dd>{fmt(point.flow)} HBAR</dd>
+            <dd>{fmt(point.flow, 2)} HBAR</dd>
           </div>
         )}
       </dl>

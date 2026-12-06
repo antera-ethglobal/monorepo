@@ -38,6 +38,18 @@ export function OverviewView() {
   );
 }
 
+const registries = (identity: string | null, reputation: string | null) =>
+  identity && reputation
+    ? ([
+        ["ERC-8004 identities", identity, explorer("contract", identity)],
+        [
+          "ERC-8004 reputation",
+          `${reputation}, a score per round`,
+          explorer("contract", reputation),
+        ],
+      ] as const)
+    : [];
+
 const proof = [
   ["Rounds contract", HEDERA.contractId, explorer("contract", HEDERA.contractId)],
   [
@@ -46,16 +58,7 @@ const proof = [
     explorer("contract", HEDERA.decisionFeedId),
   ],
   ["Decision log", `HCS topic ${HEDERA.topicId}`, topicLink],
-  [
-    "ERC-8004 identities",
-    HEDERA.identityRegistryId,
-    explorer("contract", HEDERA.identityRegistryId),
-  ],
-  [
-    "ERC-8004 reputation",
-    `${HEDERA.reputationRegistryId}, a score per round`,
-    explorer("contract", HEDERA.reputationRegistryId),
-  ],
+  ...registries(HEDERA.identityRegistryId, HEDERA.reputationRegistryId),
 ] as const;
 
 function Proof() {
@@ -101,7 +104,7 @@ function Status({ rounds }: { rounds: Rounds }) {
           aria-hidden
           className={cn("size-1.5 rounded-full", asleep ? "bg-neutral-400" : "bg-success")}
         />
-        {asleep ? "Paused" : "Running"} on Hedera testnet
+        {asleep ? "Paused" : "Running"} on {HEDERA.label}
       </span>
       <span aria-hidden>·</span>
       <span>
@@ -280,8 +283,8 @@ function Scores({ rounds }: { rounds: Rounds }) {
         <Figure label="Always saying 50%">0.750</Figure>
       </dl>
       <p className="max-w-[68ch] type-caption text-pretty text-fg-muted">
-        Average Brier score over {settled.length} settled rounds on testnet: 1.000 is perfect. A few
-        dozen rounds show that the loop runs, not that anyone has skill.
+        Average Brier score over {settled.length} settled rounds on {HEDERA.network}: 1.000 is
+        perfect. A few dozen rounds show that the loop runs, not that anyone has skill.
       </p>
     </section>
   );

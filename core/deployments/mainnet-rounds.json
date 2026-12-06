@@ -1,0 +1,33 @@
+{
+  "network": "mainnet",
+  "deployedAt": "2026-12-06T13:45:49.253Z",
+  "roundsAddress": "0x0cB28Ff763829CA1553e203e26b73fE84b822f17",
+  "roundsContractId": "0.0.10979510",
+  "hedgeToken": "0.0.456858",
+  "priceOracle": "0xAF685FB45C12b92b5054ccb9313e135525F9b5d5",
+  "dexRouter": "0.0.3045981",
+  "topicId": "0.0.10979511",
+  "blendSec": 120,
+  "maxShiftBps": 1500,
+  "aggregator": "0x9f2F8888D97695341e5C4e00a58a2e447c6f9F21",
+  "config": {
+    "commitSec": "240",
+    "revealSec": "180",
+    "horizonSec": "900",
+    "retrySec": "600",
+    "maxWaitSec": "3600",
+    "minBond": "100000000",
+    "thresholdBps": "5500",
+    "sizeCapBps": "5000",
+    "maxPosition": "2000000000",
+    "firstLossBps": "2000",
+    "carryBps": "2000",
+    "maxSlippageBps": "300",
+    "learningBps": "5000",
+    "pruneBelow": "2000",
+    "gasFloor": "1000000000",
+    "decideGas": "3500000",
+    "settleGas": "3500000",
+    "minTrade": "100000000"
+  }
+}

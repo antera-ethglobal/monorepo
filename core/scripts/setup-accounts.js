@@ -1,5 +1,4 @@
 const fs = require("node:fs");
-const path = require("node:path");
 const {
   AccountCreateTransaction,
   AccountId,
@@ -9,6 +8,7 @@ const {
 } = require("@hiero-ledger/sdk");
 const { loadEnv, resolveOperator } = require("../src/config/env");
 const { getNetworkConfig } = require("../src/config/networks");
+const { filesFor, scriptNetwork } = require("../src/config/files");
 const { buildHederaSdkClient } = require("../src/adapters/hedera/auditBus");
 
 loadEnv();
@@ -31,14 +31,14 @@ async function fetchHbarBalance(mirrorUrl, accountId) {
   return Number(data.balance?.balance || 0) / 1e8;
 }
 
-async function provisionTestnetAccounts(only = []) {
-  const net = getNetworkConfig("testnet");
-  const operator = resolveOperator("testnet");
+async function provisionAccounts(only = [], networkName = scriptNetwork()) {
+  const net = getNetworkConfig(networkName);
+  const operator = resolveOperator(net.name);
   if (!operator) {
-    throw new Error("Missing HEDERA_TESTNET_ID or HEDERA_TESTNET_KEY in .env");
+    throw new Error(`Missing HEDERA_${net.name.toUpperCase()}_ID or _KEY in .env (and ALLOW_MAINNET=yes for mainnet)`);
   }
 
-  const outFile = path.join(__dirname, "..", ".accounts.testnet.json");
+  const outFile = filesFor(net.name).accounts;
   const saved = fs.existsSync(outFile) ? JSON.parse(fs.readFileSync(outFile, "utf8")) : {};
 
   const { sdk } = buildHederaSdkClient(net, operator);
@@ -89,12 +89,12 @@ async function provisionTestnetAccounts(only = []) {
 }
 
 if (require.main === module) {
-  provisionTestnetAccounts(process.argv.slice(2)).catch((err) => {
+  provisionAccounts(process.argv.slice(2)).catch((err) => {
     console.error(err.message);
     process.exitCode = 1;
   });
 }
 
 module.exports = {
-  provisionTestnetAccounts,
+  provisionAccounts,
 };

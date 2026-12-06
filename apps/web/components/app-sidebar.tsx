@@ -21,6 +21,7 @@ import { usePathname } from "next/navigation";
 import { AccountMenu } from "./account-menu";
 import { AgentCard } from "./agent-card";
 import { LogoMark, wordmarkPath, wordmarkViewBox } from "./logo";
+import { NetworkSwitch } from "./network-switch";
 import { sidebarBlock, sidebarLabel } from "./sidebar-motion";
 
 const pages = [
@@ -152,6 +153,7 @@ export function AppSidebar({
             <AgentCard onHidden={onHideCard} />
           </div>
         )}
+        <NetworkSwitch className={cn("w-[232px]", sidebarBlock)} />
         <AccountMenu folded={folded} />
       </div>
     </div>

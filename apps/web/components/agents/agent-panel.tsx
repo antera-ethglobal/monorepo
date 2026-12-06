@@ -113,7 +113,7 @@ function Identity({ agent: a }: { agent: Agent }) {
         ))}
       </ul>
       <dl className="flex flex-col type-body-sm tabular-nums">
-        {ens.agentId !== null && (
+        {ens.agentId !== null && HEDERA.identityRegistryId && (
           <Line
             label="ERC-8004 id"
             value={

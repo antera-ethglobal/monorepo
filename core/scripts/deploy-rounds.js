@@ -1,18 +1,17 @@
 const fs = require("node:fs");
 const path = require("node:path");
-const { ethers } = require("hardhat");
+const { ethers, network } = require("hardhat");
 const { loadEnv } = require("../src/config/env");
 const { getNetworkConfig } = require("../src/config/networks");
+const { filesFor } = require("../src/config/files");
 
 loadEnv();
 
 const HBAR = 100_000_000n;
-const OUT = path.join(__dirname, "..", "deployments", "testnet-rounds.json");
 const PRINCIPAL_HBAR = BigInt(process.env.ROUNDS_PRINCIPAL_HBAR || 50);
 const GAS_FUND_HBAR = BigInt(process.env.ROUNDS_GAS_HBAR || 80);
 const BLEND_SEC = 120;
 const MAX_SHIFT_BPS = 1_500;
-const ACCOUNTS = path.join(__dirname, "..", ".accounts.testnet.json");
 
 const CONFIG = {
   commitSec: 240,
@@ -41,8 +40,10 @@ async function contractIdOf(net, address) {
 }
 
 async function main() {
-  const net = getNetworkConfig("testnet");
+  const net = getNetworkConfig(network.name);
+  const { rounds: OUT, accounts: ACCOUNTS } = filesFor(net.name);
   const [owner] = await ethers.getSigners();
+  if (!owner) throw new Error(`No operator for ${net.name}: set HEDERA_${net.name.toUpperCase()}_ID/_KEY (and ALLOW_MAINNET=yes for mainnet)`);
   const weibar = (hbar) => hbar * HBAR * net.weibarsPerUnit;
 
   const Factory = await ethers.getContractFactory("ZoebiusRounds");
@@ -79,7 +80,7 @@ async function main() {
 
   const contractId = await contractIdOf(net, address);
   const record = {
-    network: "testnet",
+    network: net.name,
     deployedAt: new Date().toISOString(),
     roundsAddress: address,
     roundsContractId: contractId,

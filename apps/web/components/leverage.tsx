@@ -1,3 +1,5 @@
+"use client";
+
 import { cn } from "@repo/ui/cn";
 import { RiArrowRightUpLine } from "@repo/ui/icons";
 import { explorer, HEDERA } from "@/lib/chain/deployment";

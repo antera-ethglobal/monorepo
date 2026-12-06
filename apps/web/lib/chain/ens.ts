@@ -259,11 +259,13 @@ async function readName(label: string): Promise<Named> {
   const address = addressBytes.length === 42 ? getAddress(addressBytes) : null;
   const registrationKey = text(context?.registration);
   const registration = parseRegistration(registrationKey);
-  const ours = registration?.registry === ENS.agentRegistry7930;
+  // The ENS records name the testnet registry; another network has no identity to read.
+  const identityRegistry = HEDERA.identityRegistry;
+  const ours = identityRegistry !== null && registration?.registry === ENS.agentRegistry7930;
   const entry = (functionName: "ownerOf" | "tokenURI") =>
     hedera
       .readContract({
-        address: HEDERA.identityRegistry,
+        address: identityRegistry!,
         abi: agentRegistry,
         functionName,
         args: [BigInt(registration!.agentId)],

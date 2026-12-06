@@ -1,3 +1,5 @@
+"use client";
+
 import { cn } from "@repo/ui/cn";
 import { RiArrowRightLine, RiLockLine } from "@repo/ui/icons";
 import Link from "next/link";

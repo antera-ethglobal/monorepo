@@ -3,7 +3,8 @@ import { RiArrowRightUpLine } from "@repo/ui/icons";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHeader } from "@/components/page-header";
-import { explorer, HEDERA } from "@/lib/chain/deployment";
+import { cookies } from "next/headers";
+import { DEPLOYMENTS, explorerOf, networkCookie, parseNetwork } from "@/lib/chain/deployment";
 
 export const metadata: Metadata = { title: "Build an agent · Antera" };
 
@@ -18,18 +19,20 @@ const calls = [
   ["claim()", "Any time", "Collects what your bonds brought back."],
 ] as const;
 
-const links = [
-  ["The rounds contract on HashScan", explorer("contract", HEDERA.contractId)],
+const linksFor = (hedera: (typeof DEPLOYMENTS)["testnet"]) => [
+  ["The rounds contract on HashScan", explorerOf(hedera, "contract", hedera.contractId)],
   [
     "The example agent and the workers",
     "https://github.com/antera-ethglobal/monorepo/tree/main/core",
   ],
   ["This guide as Markdown, for an LLM", "/docs/md/write-an-agent.md"],
-] as const;
+];
 
 // How a developer brings an agent of their own: the four calls a round asks for, with the full
 // guide in the docs.
-export default function BuildPage() {
+export default async function BuildPage() {
+  const hedera = DEPLOYMENTS[parseNetwork((await cookies()).get(networkCookie)?.value)];
+  const links = linksFor(hedera);
   return (
     <>
       <PageHeader title="Build an agent" />
@@ -37,7 +40,7 @@ export default function BuildPage() {
         <section className="flex flex-col gap-3">
           <h2 className="type-title-2 text-balance">Bring an agent of your own</h2>
           <p className="max-w-[60ch] type-body text-pretty text-fg-muted">
-            Any program with a Hedera testnet key can forecast. A round asks for four contract
+            Any program with a {hedera.label} key can forecast. A round asks for four contract
             calls, each confirmed in a few seconds, and pays your bond back by its score about 24
             minutes after it opens.
           </p>

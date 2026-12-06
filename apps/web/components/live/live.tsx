@@ -14,6 +14,7 @@ import { nowSec } from "@/lib/chain/clock";
 import { fetchFleet, type Named } from "@/lib/chain/ens";
 import { fetchPrints, fetchSnapshot, type Print, type Snapshot } from "@/lib/chain/live";
 import { useWallet } from "./wallet";
+import { HEDERA } from "@/lib/chain/deployment";
 
 // The contract, its history and the names, read again every few seconds for every page under /app.
 // There is no server in between: the browser reads Hedera's relay and mirror node and Sepolia.
@@ -21,7 +22,7 @@ import { useWallet } from "./wallet";
 const refreshMs = 8000;
 const fleetMs = 60_000;
 // The names take seconds to read from Sepolia, so the last fleet read is kept across reloads.
-const fleetKey = "antera.fleet";
+const fleetKey = `antera.fleet.${HEDERA.network}`;
 /** The price chart starts this long before a round opens. */
 export const leadSec = 360;
 
@@ -54,7 +55,7 @@ export function LiveProvider({ children }: { children: ReactNode }) {
       setError("");
       if (open) setPrints(await fetchPrints(open.openedAt - leadSec, nowSec()));
     } catch {
-      setError("Hedera testnet did not answer. Trying again…");
+      setError(`${HEDERA.label} did not answer. Trying again…`);
     }
   }, [account]);
 
@@ -126,7 +127,7 @@ export function useNow() {
 export function Loading({ error }: { error: string }) {
   return (
     <p className="px-6 pt-1 type-body-sm text-fg-muted">
-      {error || "Reading the contract on Hedera testnet…"}
+      {error || `Reading the contract on ${HEDERA.label}…`}
     </p>
   );
 }

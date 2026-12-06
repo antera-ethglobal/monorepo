@@ -1,3 +1,5 @@
+"use client";
+
 import { RiArrowRightUpLine } from "@repo/ui/icons";
 import type { ReactNode } from "react";
 import { explorer, HEDERA, topicLink } from "@/lib/chain/deployment";
@@ -17,7 +19,9 @@ const network = [
   { href: explorer("contract", HEDERA.contractId), label: "Rounds contract" },
   { href: explorer("contract", HEDERA.decisionFeedId), label: "Decision feed" },
   { href: topicLink, label: "Decision log (HCS)" },
-  { href: explorer("contract", HEDERA.identityRegistryId), label: "ERC-8004 registry" },
+  ...(HEDERA.identityRegistryId
+    ? [{ href: explorer("contract", HEDERA.identityRegistryId), label: "ERC-8004 registry" }]
+    : []),
 ];
 
 // Maroon slab: mark and closing line beside the links, a divider, the fine print, then the
@@ -56,7 +60,7 @@ export function SiteFooter() {
           </Column>
         </div>
         <div className="flex flex-col gap-2 border-t border-rose-100/15 py-6 type-caption text-rose-300 sm:flex-row sm:justify-between">
-          <p>Runs on Hedera testnet. The contracts are not audited.</p>
+          <p>Runs on {HEDERA.label}. The contracts are not audited.</p>
           <p>© 2026 Antera</p>
         </div>
         <svg viewBox={wordmarkViewBox} aria-hidden className="mt-4 h-auto w-full translate-y-[18%]">

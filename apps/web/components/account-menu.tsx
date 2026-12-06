@@ -9,7 +9,7 @@ import {
 } from "@repo/ui/icons";
 import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from "@repo/ui/menu";
 import { useState } from "react";
-import { explorer } from "@/lib/chain/deployment";
+import { explorer, HEDERA } from "@/lib/chain/deployment";
 import { useLive } from "./live/live";
 import { useWallet, walletError } from "./live/wallet";
 import { shortHash } from "./rounds/round";
@@ -24,7 +24,7 @@ const avatar =
 // Fixed width, so the text is clipped rather than rewrapped while the sidebar animates.
 const label = cn("flex w-[150px] shrink-0 flex-col leading-tight", sidebarLabel);
 
-// The account at the foot of the sidebar: the visitor's browser wallet on Hedera testnet. Without
+// The account at the foot of the sidebar: the visitor's browser wallet on the chosen Hedera network. Without
 // one connected it is the button that connects it. Folded, only the avatar shows and the menu opens
 // to the right; the avatar never moves between the two states.
 export function AccountMenu({ folded }: { folded: boolean }) {
@@ -48,7 +48,7 @@ export function AccountMenu({ folded }: { folded: boolean }) {
         <span className={label}>
           <span className="truncate type-body-sm font-medium">Connect wallet</span>
           <span className="truncate type-caption text-fg-muted">
-            {error || (available ? "Hedera testnet" : "Needs a browser wallet")}
+            {error || (available ? HEDERA.label : "Needs a browser wallet")}
           </span>
         </span>
       </button>
@@ -65,7 +65,7 @@ export function AccountMenu({ folded }: { folded: boolean }) {
         <span className={avatar} />
         <span className={label}>
           <span className="truncate type-body-sm font-mono font-medium">{shortHash(account)}</span>
-          <span className="truncate type-caption text-fg-muted">Hedera testnet</span>
+          <span className="truncate type-caption text-fg-muted">{HEDERA.label}</span>
         </span>
         <RiExpandUpDownLine className={cn("mr-1.5 size-4 shrink-0 text-fg-muted", sidebarLabel)} />
       </MenuTrigger>

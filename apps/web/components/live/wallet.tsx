@@ -12,7 +12,7 @@ import {
 import type { Address, Hex } from "viem";
 import { HEDERA } from "@/lib/chain/deployment";
 
-// The visitor's browser wallet (MetaMask or any EIP-1193 wallet) on Hedera testnet. The wallet
+// The visitor's browser wallet (MetaMask or any EIP-1193 wallet) on the chosen Hedera network. The wallet
 // signs and sends; the site never holds a key.
 
 type Ethereum = {
@@ -23,7 +23,7 @@ type Ethereum = {
 
 const chain = {
   chainId: `0x${HEDERA.chainId.toString(16)}`,
-  chainName: "Hedera Testnet",
+  chainName: HEDERA.network === "mainnet" ? "Hedera Mainnet" : "Hedera Testnet",
   nativeCurrency: { name: "HBAR", symbol: "HBAR", decimals: 18 },
   rpcUrls: [HEDERA.rpcUrl],
   blockExplorerUrls: [HEDERA.explorer],

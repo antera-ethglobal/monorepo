@@ -13,7 +13,7 @@ const { createEnsFleetAdapter } = require("../src/adapters/ens/ensFleet");
 const { createMultiModelAdapter } = require("../src/adapters/llm/multiModel");
 const { createDefaultFleet } = require("../src/agents/fleet");
 const { createArenaCoordinator } = require("../src/arena/coordinator");
-const { provisionTestnetAccounts } = require("./setup-accounts");
+const { provisionAccounts } = require("./setup-accounts");
 
 loadEnv();
 
@@ -142,7 +142,7 @@ async function main() {
     fs.copyFileSync(publishedPath, outPath);
   }
 
-  const accounts = await provisionTestnetAccounts();
+  const accounts = await provisionAccounts([], "testnet");
   const [ownerSigner] = await ethers.getSigners();
   const provider = ethers.provider;
   const unit = 10n ** BigInt(net.nativeDecimals);

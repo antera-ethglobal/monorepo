@@ -3,6 +3,7 @@ const path = require("node:path");
 const { ethers } = require("ethers");
 const { loadEnv, resolveOperator } = require("../src/config/env");
 const { getNetworkConfig } = require("../src/config/networks");
+const { filesFor, scriptNetwork } = require("../src/config/files");
 const { createHederaAuditBus } = require("../src/adapters/hedera/auditBus");
 const baseForecasters = require("../src/rounds/forecasters");
 const { basis } = require("../src/rounds/basis");
@@ -26,12 +27,17 @@ const forecasters = { ...baseForecasters, basis };
 
 const ROOT = path.join(__dirname, "..");
 const TICK_MS = 15_000;
-const IDENTITIES = path.join(ROOT, "deployments", "testnet-identity.json");
+const NET = getNetworkConfig(scriptNetwork());
+const FILES = filesFor(NET.name);
+const IDENTITIES = path.join(ROOT, "deployments", `${NET.name}-identity.json`);
 const ENS_FILE = path.join(ROOT, "deployments", "sepolia-ens.json");
+// The Sepolia ENS names, the paid data seller and regrowth are bound to the testnet accounts,
+// so on any other network the seats come from the code roster and ENS is left alone.
+const ENV = NET.name === "testnet" ? process.env : { ...process.env, ROSTER_SOURCE: "code", REGROW: "off", X402_DATA: "off" };
 
 const log = (who, msg) => console.log(`${new Date().toISOString().slice(11, 19)} ${who.padEnd(8)} ${msg}`);
 
-const paidData = paidQuoteFromEnv({ root: ROOT, log });
+const paidData = paidQuoteFromEnv({ root: ROOT, log, env: ENV });
 
 function forecastFor(name, llm) {
   if (name === "basis" && paidData) return paidForecaster(forecasters.basis, paidData);
@@ -58,10 +64,10 @@ function reputationOf(net, deployment, operator, provider) {
 }
 
 async function main() {
-  const net = getNetworkConfig("testnet");
-  const deployment = JSON.parse(fs.readFileSync(path.join(ROOT, "deployments", "testnet-rounds.json"), "utf8"));
-  if (!deployment.topicId) throw new Error("no topicId in deployments/testnet-rounds.json: run node scripts/create-topic.js");
-  const accounts = JSON.parse(fs.readFileSync(path.join(ROOT, ".accounts.testnet.json"), "utf8"));
+  const net = NET;
+  const deployment = JSON.parse(fs.readFileSync(FILES.rounds, "utf8"));
+  if (!deployment.topicId) throw new Error(`no topicId in ${path.relative(ROOT, FILES.rounds)}: run node scripts/create-topic.js`);
+  const accounts = JSON.parse(fs.readFileSync(FILES.accounts, "utf8"));
   const abi = JSON.parse(fs.readFileSync(path.join(ROOT, "artifacts/contracts/ZoebiusRounds.sol/ZoebiusRounds.json"), "utf8")).abi;
   const provider = new ethers.JsonRpcProvider(net.rpcUrl, net.chainId, { staticNetwork: true });
   const rounds = new ethers.Contract(deployment.roundsAddress, abi, provider);
@@ -74,7 +80,7 @@ async function main() {
   const publisher = (name, bus) => (entry) => {
     const record = { ...entry, contract: deployment.roundsContractId };
     return bus.publish(record)
-      .catch(() => busFor(resolveOperator("testnet")).publish(record))
+      .catch(() => busFor(resolveOperator(net.name)).publish(record))
       .catch((err) => log(name, `hcs failed: ${err.message}`));
   };
   const names = new Map(Object.entries(accounts).map(([role, acct]) => [new ethers.Wallet(acct.key).address.toLowerCase(), ROSTER.find((r) => r.account === role)?.name || role]));
@@ -85,13 +91,13 @@ async function main() {
   const taken = fleet.map((member) => member.account);
   const spare = Object.keys(accounts).filter((role) => !taken.includes(role)).map((name) => ({ name }));
   const pruneBelow = BigInt(deployment.config.pruneBelow);
-  const ensStatus = fleetStatus({ file: ENS_FILE, rounds, pruneBelow, roster: [...fleet, ...spare], log });
+  const ensStatus = fleetStatus({ file: ENS_FILE, rounds, pruneBelow, roster: [...fleet, ...spare], log, env: ENV });
   await ensStatus.sync();
-  const named = await fleetNames({ file: ENS_FILE, roster: fleet, addressOf, log });
+  const named = await fleetNames({ file: ENS_FILE, roster: fleet, addressOf, log, env: ENV });
   const inFleet = (member) => named === null || named.has(member.name);
   const seated = ROSTER.filter((r) => {
     if (accounts[r.account]) return inFleet(r);
-    log(r.name, `sitting out: no "${r.account}" account in .accounts.testnet.json`);
+    log(r.name, `sitting out: no "${r.account}" account in ${path.basename(FILES.accounts)}`);
     return false;
   });
   const agents = seated.map((r) => {
@@ -109,7 +115,7 @@ async function main() {
       pruneBelow,
     });
   });
-  for (const seat of await regrownSeats({ file: ENS_FILE, accounts, taken, room: FORECASTER_SEATS - agents.length, log })) {
+  for (const seat of await regrownSeats({ file: ENS_FILE, accounts, taken, room: FORECASTER_SEATS - agents.length, log, env: ENV })) {
     const acct = accounts[seat.account];
     agents.push(createAgent({
       name: seat.name,
@@ -138,11 +144,11 @@ async function main() {
       publish: publisher(JUDGE.name, busFor(judgeAcct)),
     }));
   }
-  const operator = resolveOperator("testnet");
+  const operator = resolveOperator(net.name);
   const arenaBus = busFor(operator);
   const stamped = (entry) => ({ ...entry, contract: deployment.roundsContractId });
   const reputation = reputationOf(net, deployment, operator, provider);
-  const regrowing = autoRegrow({ build: () => regrowFor({ root: ROOT, net, operator, provider, rounds, deployment, roster: fleet, log }), log });
+  const regrowing = autoRegrow({ build: () => regrowFor({ root: ROOT, net, operator, provider, rounds, deployment, roster: fleet, log, env: ENV }), log, env: ENV });
   const recorder = createRecorder({
     rounds,
     nameOf,

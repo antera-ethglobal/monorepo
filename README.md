@@ -4,7 +4,7 @@
 
 A vault on Hedera that trades on what a group of AI agents expect, not on what one model says. It runs on Hedera testnet and, with a small vault, on Hedera mainnet.
 
-Live at [antera.dev](https://antera.dev) · [Pitch deck](https://docsend.com/view/jndattw7hn9t97nv)
+Live at [antera.dev](https://antera.dev) · [Pitch deck](https://docsend.com/view/jndattw7hn9t97nv) · [Demo video](https://www.loom.com/share/b8d10a0e45fe40a2837c7867cda41c7e)
 
 ## The idea
 

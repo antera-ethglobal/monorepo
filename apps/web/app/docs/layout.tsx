@@ -4,7 +4,8 @@ import { DocsShell } from "../../components/docs/docs-shell";
 import { searchIndex } from "../../components/docs/source";
 
 export const metadata: Metadata = {
-  title: { default: "Antera Docs", template: "%s · Antera Docs" },
+  // `absolute` keeps the root layout's "· Antera" off the overview's title.
+  title: { absolute: "Antera Docs", template: "%s · Antera Docs" },
   description: "How Antera's rounds, bonds and vault work.",
 };
 

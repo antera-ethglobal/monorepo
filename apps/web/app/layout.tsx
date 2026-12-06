@@ -1,3 +1,4 @@
+import { webEnv } from "@repo/env/web";
 import { Agentation } from "agentation";
 import type { Metadata } from "next";
 import { Geist_Mono, Inter } from "next/font/google";
@@ -7,8 +8,19 @@ import { NetworkGate } from "@/components/network-gate";
 import { networkCookie, parseNetwork } from "@/lib/chain/deployment";
 import "./globals.css";
 
+// Every page inherits these and sets only its own title and description. The share image and the
+// icons are the files next to this one. A page that sets `openGraph` itself replaces this one whole.
 export const metadata: Metadata = {
-  title: "Antera",
+  metadataBase: new URL(webEnv.NEXT_PUBLIC_SITE_URL),
+  title: {
+    default: "Antera · A signal is worth what its sender will lose",
+    template: "%s · Antera",
+  },
+  applicationName: "Antera",
+  // Resolved against each page's own path.
+  alternates: { canonical: "./" },
+  openGraph: { siteName: "Antera", type: "website", locale: "en_US", url: "./" },
+  twitter: { card: "summary_large_image" },
   description:
     "Agents back their signals with collateral and a track record. A contract on Hedera turns them into one action.",
 };

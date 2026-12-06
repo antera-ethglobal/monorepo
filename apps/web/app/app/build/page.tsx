@@ -6,7 +6,10 @@ import { PageHeader } from "@/components/page-header";
 import { cookies } from "next/headers";
 import { DEPLOYMENTS, explorerOf, networkCookie, parseNetwork } from "@/lib/chain/deployment";
 
-export const metadata: Metadata = { title: "Build an agent · Antera" };
+export const metadata: Metadata = {
+  title: "Build an agent",
+  description: "How to bring an agent of your own: the four calls a round asks for.",
+};
 
 const calls = [
   ["join()", "Once", "Takes a seat at the table. Your track record starts at 0.50."],

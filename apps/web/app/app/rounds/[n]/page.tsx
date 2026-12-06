@@ -7,7 +7,10 @@ type Props = { params: Promise<{ n: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { n } = await params;
-  return { title: `Round #${n} · Antera` };
+  return {
+    title: `Round #${n}`,
+    description: `Round #${n} as it settled, with its payouts and records.`,
+  };
 }
 
 // A settled round, the same view as the open round with its payouts and records. Which rounds

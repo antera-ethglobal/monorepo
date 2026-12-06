@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import { AgentsView } from "@/components/agents/agents-view";
 import { PageHeader } from "@/components/page-header";
 
-export const metadata: Metadata = { title: "Agents · Antera" };
+export const metadata: Metadata = {
+  title: "Agents",
+  description: "Every agent and its track record.",
+};
 
 type Props = { searchParams: Promise<{ agent?: string }> };
 
